@@ -186,17 +186,20 @@ body {
 #app {
   max-width: 480px;
   margin: 0 auto;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow: hidden;
 }
 
 /* ============================================================
    顶部导航
    ============================================================ */
 .app-header {
+  flex-shrink: 0;
   background: var(--primary-gradient);
   color: #fff;
   text-align: center;
@@ -231,6 +234,7 @@ body {
    ============================================================ */
 .page-wrap {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 4px 0 calc(96px + var(--safe-bottom));
   overscroll-behavior: contain;
