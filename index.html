@@ -1010,7 +1010,7 @@ input, button, .unit-picker, .quick-chip, .option-chip, .tab-item,
 .search-row input, .add-form input {
   font-size: 16px; /* 避免 iOS Safari 聚焦时自动放大 */
   min-width: 0;
-  scroll-margin-bottom: 120px;
+  scroll-margin-bottom: 80px;
 }
 .search-row input, .add-form input { font-size: 16px; }
 .quick-chip, .option-chip {
@@ -2865,9 +2865,15 @@ var UI = (function() {
    * 结果首次出现时，把它滚到悬浮底栏上方，避免校验行/复制按钮被底栏遮住。
    * 滚动容器是 .page-wrap（不是 window）。
    */
+  function isEditingField(el) {
+    return !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+  }
+
   function revealAboveTabBar(el) {
     if (!el || typeof el.getBoundingClientRect !== 'function') return;
     if (typeof window === 'undefined' || !window.innerHeight) return;
+    // 输入时不要自动滚动：手机上键盘还开着，自动滚到结果会让页面突然跳动。
+    if (isEditingField(document.activeElement)) return;
     var pageWrap = document.querySelector('.page-wrap');
     var docEl = document.scrollingElement || document.documentElement;
     // 本项目在部分浏览器里由 body 滚动、在另一些布局下由 .page-wrap 滚动，
