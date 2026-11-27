@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+tests/artifacts/
+*.log
+
+# 本地回滚备份，不进入仓库
+backup/

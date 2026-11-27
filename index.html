@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="description" content="实验室常用摩尔换算、溶液配制、溶液混合与缓冲液 pH 调节估算。计算在浏览器本地完成，不上传数据。"/>
+  <link rel="icon" href="data:,"/>
   <meta name="theme-color" content="#8b9d9b" media="(prefers-color-scheme: light)"/>
   <meta name="theme-color" content="#2a2722" media="(prefers-color-scheme: dark)"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -185,6 +187,7 @@ body {
   max-width: 480px;
   margin: 0 auto;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -198,6 +201,7 @@ body {
   color: #fff;
   text-align: center;
   padding: 14px 16px;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
   font-size: 17px;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -228,7 +232,9 @@ body {
 .page-wrap {
   flex: 1;
   overflow-y: auto;
-  padding: 4px 0 80px;
+  padding: 4px 0 calc(96px + var(--safe-bottom));
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .page-wrap::-webkit-scrollbar { width: 0; }
 
@@ -271,6 +277,10 @@ body {
 }
 .mode-tab {
   flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   text-align: center;
   padding: 10px 0;
   font-size: 13px;
@@ -331,6 +341,10 @@ body {
 }
 
 .unit-picker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   padding: 12px 14px;
   background: var(--primary-light);
   border-radius: var(--radius);
@@ -459,7 +473,8 @@ body {
   font-size: 12px;
   color: var(--text-muted);
   margin-top: 6px;
-  word-break: break-all;
+  word-break: normal;
+  overflow-wrap: anywhere;
   font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
   background: var(--bg);
   padding: 6px 10px;
@@ -616,7 +631,10 @@ body {
    按钮
    ============================================================ */
 .btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   padding: 10px 20px;
   border: none;
   border-radius: var(--radius);
@@ -642,7 +660,7 @@ body {
 }
 .btn-outline:active { background: var(--bg); border-color: var(--primary-soft); }
 
-.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: var(--radius-sm); }
+.btn-sm { min-height: 44px; padding: 6px 12px; font-size: 12px; border-radius: var(--radius-sm); }
 .pka-btn-row { display: flex; gap: 8px; }
 .pka-btn-row .btn { flex: 1; }
 
@@ -666,11 +684,14 @@ body {
 .picker-panel {
   width: 100%;
   max-width: 480px;
-  max-height: 70vh;
+  max-height: 82vh;
+  max-height: 82dvh;
   background: var(--card-bg);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  padding: 20px 16px;
+  padding: 20px 16px calc(20px + var(--safe-bottom));
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   box-shadow: var(--shadow-xl);
   animation: slideUp 0.25s ease;
 }
@@ -748,14 +769,13 @@ body {
   background: var(--card-bg);
   border-top: 1px solid var(--border);
   position: fixed;
-  bottom: 8px;
+  bottom: calc(8px + var(--safe-bottom));
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 24px);
   max-width: 456px;
   border-radius: var(--radius-xl);
   padding: 6px 4px;
-  padding-bottom: calc(6px + var(--safe-bottom));
   z-index: 100;
   box-shadow: var(--shadow-lg);
 }
@@ -804,7 +824,9 @@ body {
   pointer-events: none;
   transition: opacity 0.3s ease, transform 0.3s ease;
   opacity: 0;
-  white-space: nowrap;
+  max-width: 86vw;
+  text-align: center;
+  overflow-wrap: anywhere;
   font-weight: 600;
   box-shadow: var(--shadow-lg);
 }
@@ -820,6 +842,7 @@ body {
 .add-form .add-row { display: flex; gap: 8px; margin-top: 8px; }
 .add-form input {
   flex: 1;
+  min-height: 44px;
   padding: 10px 12px;
   background: var(--bg);
   border: 2px solid transparent;
@@ -866,17 +889,27 @@ body {
 }
 
 /* Toggle Switch */
-.toggle-switch { position: relative; width: 46px; height: 26px; cursor: pointer; }
-.toggle-switch input { display: none; }
+.toggle-switch { position: relative; display: inline-block; width: 64px; height: 44px; cursor: pointer; }
+/* 视觉隐藏但保留键盘焦点与屏幕阅读器可访问性 */
+.toggle-switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  z-index: 2;
+  cursor: pointer;
+}
 .toggle-slider {
   position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-  background: #c5c0b8; border-radius: 26px; transition: 0.25s ease;
+  background: #c5c0b8; border-radius: 44px; transition: 0.25s ease;
 }
 .toggle-slider::before {
   content: '';
   position: absolute;
-  left: 3px; bottom: 3px;
-  width: 20px; height: 20px;
+  left: 4px; bottom: 4px;
+  width: 36px; height: 36px;
   background: #fff;
   border-radius: 50%;
   transition: 0.25s ease;
@@ -884,6 +917,10 @@ body {
 }
 .toggle-switch input:checked + .toggle-slider { background: var(--primary-gradient); }
 .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+.toggle-switch input:focus-visible + .toggle-slider {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
 
 /* ============================================================
    危险操作区
@@ -960,6 +997,118 @@ body {
   letter-spacing: 0.8px;
 }
 .empty-hint { text-align: center; padding: 20px; color: var(--text-muted); font-size: 13px; }
+
+/* ============================================================
+   移动端可用性 & 安全渲染配套样式
+   ============================================================ */
+input, button, .unit-picker, .quick-chip, .option-chip, .tab-item,
+.reagent-item, .picker-item, .radio-chip, .toggle-btn, .pkad-change,
+.reg-hint-change, .reagent-delete, .result-hint {
+  touch-action: manipulation;
+}
+.input-row input, .density-row input, .pka-input-row input,
+.search-row input, .add-form input {
+  font-size: 16px; /* 避免 iOS Safari 聚焦时自动放大 */
+  min-width: 0;
+  scroll-margin-bottom: 120px;
+}
+.search-row input, .add-form input { font-size: 16px; }
+.quick-chip, .option-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+.pkad-change, .reg-hint-change, .toggle-btn, .result-hint {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.reagent-delete { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+.setting-row { flex-wrap: wrap; gap: 8px; }
+.option-row { flex-wrap: wrap; }
+.radio-chip-desc { flex: 1 1 auto; min-width: 0; text-align: right; }
+.result-row .r-value { overflow-wrap: anywhere; }
+.modal-body, .history-item, .reagent-item, .result-formula { overflow-wrap: anywhere; }
+.result-formula.verify-pass { color: var(--success); }
+.result-formula.verify-fail { color: var(--danger); font-weight: 700; }
+.result-caveat {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--bg);
+  border-left: 3px solid var(--warn);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.65;
+}
+.support-note {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-light);
+  border: 1px solid rgba(196, 168, 124, 0.35);
+  color: var(--text-body);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.support-note.blocked {
+  background: var(--danger-light);
+  border-color: rgba(194, 129, 122, 0.35);
+}
+.density-note {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  line-height: 1.6;
+}
+.density-note.warn { color: var(--danger); }
+.privacy-note { font-size: 11px; color: var(--text-muted); margin-top: 8px; line-height: 1.6; }
+.storage-banner {
+  margin: 8px 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--warn-light);
+  border: 1px solid rgba(196, 168, 124, 0.35);
+  color: var(--text-body);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.btn-block { display: block; width: 100%; margin-bottom: 8px; }
+.hidden-file { display: none; }
+
+@media (max-width: 400px) {
+  .app-header { font-size: 16px; padding-left: 12px; padding-right: 12px; }
+  .card { margin: 8px 10px; padding: 14px; }
+  .result-area, .history-section, .error-msg { margin-left: 10px; margin-right: 10px; }
+  .reagent-list { margin: 0 10px; }
+  .search-row { padding: 8px 10px; }
+  .section-label { padding-left: 10px; padding-right: 10px; }
+  .result-value { font-size: 23px; }
+  .input-row { gap: 6px; }
+  .unit-picker { min-width: 48px; padding-left: 10px; padding-right: 10px; }
+}
+
+@media (max-width: 360px) {
+  .card { margin: 8px 8px; padding: 13px; }
+  .result-area, .history-section, .error-msg { margin-left: 8px; margin-right: 8px; }
+  .reagent-list { margin: 0 8px; }
+  .search-row, .section-label { padding-left: 8px; padding-right: 8px; }
+  .mode-tabs { margin-left: 8px; margin-right: 8px; }
+  .unit-picker { min-width: 44px; padding: 11px 7px; font-size: 12px; }
+  .btn-sm { padding: 8px 8px; font-size: 11px; }
+  .quick-chip, .option-chip { padding-left: 10px; padding-right: 10px; }
+  .result-value { font-size: 21px; }
+  .radio-chip { flex-wrap: wrap; row-gap: 2px; }
+  .radio-chip-desc { width: 100%; margin-left: 0; text-align: left; }
+  .setting-row .s-label { font-size: 13px; }
+  .tab-text { font-size: 9px; }
+  .tab-item { padding-left: 2px; padding-right: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
 </style>
 </head>
 <body>
@@ -1072,14 +1221,14 @@ body {
         <div class="card-title">溶液 A（原液）</div>
         <div class="input-row">
           <input type="number" id="mix-c1" placeholder="浓度"/>
-          <span class="unit-picker" id="mix-unit1">%</span>
+          <span class="unit-picker" id="mix-unit1">%(w/v)</span>
         </div>
       </div>
       <div class="card">
         <div class="card-title">溶液 B（稀释液）</div>
         <div class="input-row">
           <input type="number" id="mix-c2" placeholder="浓度"/>
-          <span class="unit-picker" id="mix-unit2">%</span>
+          <span class="unit-picker" id="mix-unit2">%(w/v)</span>
         </div>
       </div>
       <div style="text-align:center; padding:0;">
@@ -1089,12 +1238,13 @@ body {
         <div class="card-title">目标溶液</div>
         <div class="input-row" style="margin-bottom:6px">
           <input type="number" id="mix-c3" placeholder="目标浓度"/>
-          <span class="unit-picker" id="mix-unit3">%</span>
+          <span class="unit-picker" id="mix-unit3">%(w/v)</span>
         </div>
         <div class="input-row">
           <input type="number" id="mix-v3" placeholder="目标体积"/>
           <span class="unit-picker" id="mix-vol-unit">mL</span>
         </div>
+        <div class="helper-text">% 指质量-体积百分比 (% w/v)，ppm 按 mg/L 处理；结果假设体积可加（见下方说明）。</div>
       </div>
       <div class="result-area" id="mix-result-area" style="display:none">
         <div class="result-row">
@@ -1106,10 +1256,12 @@ body {
           <span class="r-value" id="mix-v2-val"></span>
         </div>
         <div class="result-formula" id="mix-verify"></div>
+        <div class="density-note" id="mix-verify-note"></div>
         <div class="result-hint" id="mix-copy">点击复制结果</div>
       </div>
       <div class="error-msg" id="mix-error" style="display:none"></div>
       <div class="error-msg warn" id="mix-warning" style="display:none"></div>
+      <div class="helper-text" style="margin:10px 16px 0">计算假设：C₁V₁ + C₂V₂ = C₃V₃，体积可加、浓度为单位体积内的量。不同溶剂或高浓度溶液混合可能有体积收缩，最终应在容量瓶中定容；若为质量百分比 (% w/w) 需先用密度换算。</div>
 
       <div class="history-section">
         <div class="history-header">
@@ -1140,6 +1292,7 @@ body {
           <span class="pkad-change" id="buffer-manual-pka">手动修改</span>
         </div>
         <div class="range-hint" id="buffer-range-hint"></div>
+        <div class="support-note" id="buffer-support-note" style="display:none"></div>
       </div>
 
       <!-- Mode A -->
@@ -1161,6 +1314,7 @@ body {
         <div class="result-area" id="buffer-modeA-result" style="display:none">
           <div class="result-value" id="buffer-modeA-ph"></div>
           <div class="result-formula" id="buffer-modeA-formula"></div>
+          <div class="result-caveat">由 [A⁻]/[HA] 比值估算，忽略活度与离子强度；最终以 pH 计实测为准。</div>
         </div>
         <div class="error-msg" id="buffer-modeA-error" style="display:none"></div>
       </div>
@@ -1171,6 +1325,7 @@ body {
         <div class="card">
           <div class="card-title">起始状态</div>
           <div class="radio-group" id="buffer-start-modes"></div>
+          <div class="helper-text" id="buffer-start-hint"></div>
         </div>
 
         <div class="card">
@@ -1183,11 +1338,12 @@ body {
         </div>
 
         <div class="card">
-          <div class="card-title">总体积</div>
+          <div class="card-title">最终定容体积</div>
           <div class="input-row">
-            <input type="number" id="buffer-vol" placeholder="输入体积"/>
+            <input type="number" id="buffer-vol" placeholder="定容体积"/>
             <span class="unit-picker" id="buffer-vol-unit">mL</span>
           </div>
+          <div class="helper-text">指加入调节剂后在容量瓶中定容到的体积；不是先配好该体积的缓冲液、再额外加调节剂。</div>
         </div>
 
         <div class="card">
@@ -1219,6 +1375,7 @@ body {
               <input type="number" id="buffer-density" placeholder="自动填充"/>
               <span class="unit-fixed">g/mL</span>
             </div>
+            <div class="density-note" id="buffer-density-note"></div>
           </div>
           <div class="converted-hint" id="buffer-converted-row" style="display:none">
             换算摩尔浓度：<span class="conv-value" id="buffer-converted-val"></span>
@@ -1248,6 +1405,7 @@ body {
             <span class="r-value" id="br-mmol"></span>
           </div>
           <div class="result-formula" id="br-formula"></div>
+          <div class="result-caveat">近似估算：单质子 Henderson–Hasselbalch，忽略活度、离子强度与温度；最终必须用 pH 计实测。</div>
           <div class="result-hint" id="buffer-copy">点击复制结果</div>
         </div>
 
@@ -1256,10 +1414,19 @@ body {
 
         <div class="card">
           <div class="card-title">使用说明</div>
-          <div class="help-text">1. 选择起始状态：纯碱（全为 A-）如 Tris base、纯酸（全为 HA）如甘氨酸、或等摩尔混合。</div>
-          <div class="help-text">2. 大多数实验从纯碱/纯酸粉末配制缓冲液，选择对应起始状态后输入目标 pH。</div>
-          <div class="help-text">3. 调节剂浓度支持 mol/L 和 %（质量百分比）两种单位。</div>
-          <div class="help-text">4. 缓冲有效范围为 pKa +/- 1，超出范围可能需大量调节剂。</div>
+          <div class="help-text">1. 先选缓冲对；起始状态中的“纯酸/纯碱”指该缓冲对的全 HA / 全 A⁻ 形式，具体物质见起始状态下方提示。</div>
+          <div class="help-text">2. 调节剂仅按强酸 (HCl) / 强碱 (NaOH) 计量。弱酸、弱碱或与缓冲体系相同的酸会把缓冲对总浓度一起改变，本工具不做该模型。</div>
+          <div class="help-text">3. “最终定容体积”指加入调节剂后定容到的体积。若先配好该体积的缓冲液再加调节剂且不补溶剂，终体积会变大、缓冲对浓度会被稀释（界面会给出具体数值）。</div>
+          <div class="help-text">4. 缓冲有效范围约为 pKa ± 1，超出后结果仅供粗略参考。最终 pH 必须用 pH 计实测。</div>
+        </div>
+        <div class="card">
+          <div class="card-title">计算假设与局限</div>
+          <div class="help-text">• 单质子 HA ⇌ H⁺ + A⁻ 的 Henderson–Hasselbalch 近似，活度系数按 1 处理；离子强度较高时会有偏差。</div>
+          <div class="help-text">• pKa 随温度、离子强度变化（Tris 约 −0.03 /°C），本工具使用 25 °C 附近的常用值。</div>
+          <div class="help-text">• 不提供以下体系的加液量：柠檬酸盐（三元酸，pKa 3.13/4.76/6.40 相互重叠）；磷酸盐 pKa1 与甘氨酸 pKa1（低 pH 下游离 H⁺ 可达总浓度的 10–30%，1:1 模型可能低估加酸量甚至判断错方向）；磷酸盐 pKa3（强碱性条件，活度与水解影响大）。选中时只显示原因，不显示体积。</div>
+          <div class="help-text">• 即使在同一体系内，若目标 pH 下游离 H⁺/OH⁻ 超过总浓度的 2%，会给出警告；超过 10% 时直接拒绝计算，避免假精确。</div>
+          <div class="help-text">• 模式 A 只使用 [A⁻]/[HA] 与 pKa 的关系，不涉及加液体积；对多级酸的某一共轭对仍成立，但同样忽略活度。</div>
+          <div class="help-text">• 质量百分比调节剂需密度换算；若该浓度未收录密度，会明确标注“近似”或要求手动输入实测密度。</div>
         </div>
       </div>
     </div>
@@ -1267,7 +1434,7 @@ body {
     <!-- ==================== 试剂数据页 ==================== -->
     <div class="page-content" data-page="reagents">
       <div class="search-row">
-        <input type="text" id="reagent-search" placeholder="搜索试剂名称或化学式..."/>
+        <input type="text" id="reagent-search" placeholder="搜索试剂名称或化学式..." autocomplete="off" autocapitalize="off" spellcheck="false"/>
       </div>
       <div class="section-label">常用试剂</div>
       <div class="reagent-list" id="reagent-preset-list"></div>
@@ -1277,10 +1444,10 @@ body {
       <div class="card add-form">
         <div class="card-title">添加自定义试剂</div>
         <div class="add-row">
-          <input type="text" id="reagent-name-input" placeholder="试剂名称"/>
+          <input type="text" id="reagent-name-input" placeholder="试剂名称" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"/>
         </div>
         <div class="add-row">
-          <input type="number" id="reagent-mass-input" placeholder="摩尔质量 (g/mol)"/>
+          <input type="number" id="reagent-mass-input" placeholder="摩尔质量 (g/mol)" inputmode="decimal"/>
         </div>
         <button class="btn btn-primary" style="margin-top:8px;width:100%" id="reagent-add-btn">添加</button>
       </div>
@@ -1309,16 +1476,26 @@ body {
           <span class="s-label">浓度单位</span>
           <div class="option-row" id="settings-conc-unit"></div>
         </div>
+        <div class="privacy-note">默认单位在刷新/新打开页面后应用到计算页；当前页面已选单位不会被强制改变。</div>
       </div>
       <div class="card">
         <div class="card-title">历史记录</div>
         <div class="setting-row">
           <span class="s-label">启用记录</span>
           <label class="toggle-switch" id="settings-history-toggle">
-            <input type="checkbox" id="settings-history-checkbox" checked/>
+            <input type="checkbox" id="settings-history-checkbox" checked aria-label="启用计算记录"/>
             <span class="toggle-slider"></span>
           </label>
         </div>
+        <div class="privacy-note">记录、自定义试剂和设置只保存在当前浏览器的 localStorage 中；换浏览器或清除网站数据后会丢失，不会跨设备同步。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">数据备份</div>
+        <div id="storage-status" class="privacy-note"></div>
+        <button class="btn btn-outline btn-block" id="settings-export">导出数据（JSON）</button>
+        <button class="btn btn-outline btn-block" id="settings-import">导入数据（JSON）</button>
+        <input type="file" id="settings-import-file" class="hidden-file" accept="application/json,.json"/>
+        <div class="privacy-note">导出文件包含设置、自定义试剂和各页面历史记录。导入会覆盖当前数据；文件只在本地读取，不会上传。</div>
       </div>
       <div class="card"><div class="card-title">主题颜色</div><div class="option-row" id="settings-theme"></div></div>
 	      <div class="card danger-zone">
@@ -1355,103 +1532,150 @@ body {
   </div>
 </div><!-- /app -->
 
-<script>
+<script data-test="core">
 /**
  * 单位换算工具
+ *
+ * 所有输入都先用 parseNumber 严格解析：只接受十进制/科学计数法，
+ * 拒绝空串、Infinity、十六进制、带单位尾巴的字符串。
  */
 var Units = (function() {
+  var NUMBER_RE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+
+  function parseNumber(value) {
+    if (typeof value === 'number') return isFinite(value) ? value : NaN;
+    if (value === null || value === undefined) return NaN;
+    var s = String(value).trim();
+    if (s === '' || !NUMBER_RE.test(s)) return NaN;
+    var n = Number(s);
+    return isFinite(n) ? n : NaN;
+  }
+
   var MASS_TO_GRAM = { mg: 0.001, g: 1, kg: 1000 };
 
   function toGrams(value, unit) {
-    var v = parseFloat(value);
+    var v = parseNumber(value);
     if (isNaN(v) || v < 0) return NaN;
-    return v * (MASS_TO_GRAM[unit] || 1);
+    if (MASS_TO_GRAM[unit] === undefined) return NaN;
+    return v * MASS_TO_GRAM[unit];
   }
 
   function fromGrams(grams, unit) {
-    if (isNaN(grams)) return NaN;
-    return grams / (MASS_TO_GRAM[unit] || 1);
+    if (typeof grams !== 'number' || isNaN(grams) || MASS_TO_GRAM[unit] === undefined) return NaN;
+    return grams / MASS_TO_GRAM[unit];
   }
 
-  var MOLE_TO_MOL = { mmol: 0.001, mol: 1 };
+  var MOLE_TO_MOL = { 'μmol': 0.000001, 'umol': 0.000001, mmol: 0.001, mol: 1 };
 
   function toMol(value, unit) {
-    var v = parseFloat(value);
+    var v = parseNumber(value);
     if (isNaN(v) || v < 0) return NaN;
-    return v * (MOLE_TO_MOL[unit] || 1);
+    if (MOLE_TO_MOL[unit] === undefined) return NaN;
+    return v * MOLE_TO_MOL[unit];
   }
 
   function fromMol(mol, unit) {
-    if (isNaN(mol)) return NaN;
-    return mol / (MOLE_TO_MOL[unit] || 1);
+    if (typeof mol !== 'number' || isNaN(mol) || MOLE_TO_MOL[unit] === undefined) return NaN;
+    return mol / MOLE_TO_MOL[unit];
   }
 
-  var VOL_TO_LITER = { mL: 0.001, L: 1, uL: 0.000001 };
+  var VOL_TO_LITER = { mL: 0.001, L: 1, uL: 0.000001, 'μL': 0.000001 };
 
   function toLiter(value, unit) {
-    var v = parseFloat(value);
+    var v = parseNumber(value);
     if (isNaN(v) || v < 0) return NaN;
-    return v * (VOL_TO_LITER[unit] || 1);
+    if (VOL_TO_LITER[unit] === undefined) return NaN;
+    return v * VOL_TO_LITER[unit];
   }
 
   function fromLiter(liter, unit) {
-    if (isNaN(liter)) return NaN;
-    return liter / (VOL_TO_LITER[unit] || 1);
+    if (typeof liter !== 'number' || isNaN(liter) || VOL_TO_LITER[unit] === undefined) return NaN;
+    return liter / VOL_TO_LITER[unit];
   }
 
   var CONC_FACTOR = { '%': 0.01, 'ppm': 0.000001 };
 
   function toUnifiedConc(value, unit) {
-    var v = parseFloat(value);
+    var v = parseNumber(value);
     if (isNaN(v)) return NaN;
     if (CONC_FACTOR[unit] === undefined) return NaN;
-    return v * (CONC_FACTOR[unit] || 1);
+    return v * CONC_FACTOR[unit];
   }
 
-  return { toGrams: toGrams, fromGrams: fromGrams, toMol: toMol, fromMol: fromMol, toLiter: toLiter, fromLiter: fromLiter, toUnifiedConc: toUnifiedConc };
+  return {
+    parseNumber: parseNumber,
+    toGrams: toGrams, fromGrams: fromGrams,
+    toMol: toMol, fromMol: fromMol,
+    toLiter: toLiter, fromLiter: fromLiter,
+    toUnifiedConc: toUnifiedConc,
+    MASS_TO_GRAM: MASS_TO_GRAM, MOLE_TO_MOL: MOLE_TO_MOL, VOL_TO_LITER: VOL_TO_LITER
+  };
 })();
 </script>
 
-<script>
+<script data-test="core">
 /**
  * 核心计算逻辑
+ *
+ * 所有函数接受“用户输入字符串或数字”，内部统一严格解析，返回 error 字段
+ * 而不是抛异常；调用方必须检查 error。
  */
 var Calc = (function() {
+  var MAX_CONC = 1e9;        // 任意浓度单位下的合理上限
+  var MAX_VOL_L = 1e6;       // 1e6 L，远超任何常规实验室需求
+  var MODEL_TOL = 1e-9;      // 未舍入物料衡算的相对容差（浮点误差量级）
+  var DISPLAY_TOL = 0.005;   // 按显示舍入值取液的相对容差 0.5%
+
+  function fieldState(value) {
+    var s = (value === null || value === undefined) ? '' : String(value).trim();
+    return { present: s !== '', value: Units.parseNumber(value) };
+  }
 
   function moleCalcFromTwo(inputs) {
     var massValue = inputs.massValue, massUnit = inputs.massUnit, molarMass = inputs.molarMass, moleValue = inputs.moleValue, moleUnit = inputs.moleUnit;
 
-    var hasMass = massValue !== '' && massValue !== null && !isNaN(parseFloat(massValue));
-    var hasMolarMass = molarMass !== '' && molarMass !== null && !isNaN(parseFloat(molarMass));
-    var hasMole = moleValue !== '' && moleValue !== null && !isNaN(parseFloat(moleValue));
+    var mState = fieldState(massValue);
+    var MState = fieldState(molarMass);
+    var nState = fieldState(moleValue);
+
+    var hasMass = mState.present && !isNaN(mState.value);
+    var hasMolarMass = MState.present && !isNaN(MState.value);
+    var hasMole = nState.present && !isNaN(nState.value);
+
+    if ((mState.present && isNaN(mState.value)) ||
+        (MState.present && isNaN(MState.value)) ||
+        (nState.present && isNaN(nState.value))) {
+      return invalidResult('请输入有效的数字（不支持单位、空格或表达式）');
+    }
+    if (hasMass && mState.value < 0) return invalidResult('质量不能为负数');
+    if (hasMole && nState.value < 0) return invalidResult('摩尔数不能为负数');
+    if (hasMolarMass && MState.value <= 0) return invalidResult('摩尔质量必须大于 0');
 
     var count = (hasMass ? 1 : 0) + (hasMolarMass ? 1 : 0) + (hasMole ? 1 : 0);
-
     if (count < 2) {
-      return { massDisplay: '', moleDisplay: '', molarMassDisplay: '', formula: '' };
+      return { massDisplay: '', moleDisplay: '', molarMassDisplay: '', formula: '', error: null };
     }
 
-    var m_g = hasMass ? Units.toGrams(massValue, massUnit) : NaN;
-    var M = hasMolarMass ? parseFloat(molarMass) : NaN;
-    var n_mol = hasMole ? Units.toMol(moleValue, moleUnit) : NaN;
+    var m_g = hasMass ? Units.toGrams(mState.value, massUnit) : NaN;
+    var M = hasMolarMass ? MState.value : NaN;
+    var n_mol = hasMole ? Units.toMol(nState.value, moleUnit) : NaN;
 
-    if (hasMass && hasMolarMass && M === 0) return invalidResult();
-    if (hasMass && hasMole && n_mol === 0) return invalidResult();
+    if (hasMass && isNaN(m_g)) return invalidResult('质量单位无效');
+    if (hasMole && isNaN(n_mol)) return invalidResult('摩尔数单位无效');
 
     var resultMass = null, resultMole = null, resultMolarMass = null, formula = '';
 
     if (hasMass && hasMolarMass) {
-      if (isNaN(m_g) || isNaN(M)) return invalidResult();
       resultMole = m_g / M;
-      formula = 'n = m / M = ' + formatNum(m_g) + 'g / ' + formatNum(M) + 'g/mol';
+      formula = 'n = m / M = ' + formatNum(m_g) + ' g / ' + formatNum(M) + ' g/mol';
     } else if (hasMass && hasMole) {
-      if (isNaN(m_g) || isNaN(n_mol)) return invalidResult();
+      if (n_mol === 0) return invalidResult('摩尔数为 0 时无法反推摩尔质量');
+      if (m_g === 0) return invalidResult('质量为 0 时无法反推摩尔质量');
       resultMolarMass = m_g / n_mol;
-      formula = 'M = m / n = ' + formatNum(m_g) + 'g / ' + formatNum(n_mol) + 'mol';
+      formula = 'M = m / n = ' + formatNum(m_g) + ' g / ' + formatNum(n_mol) + ' mol';
     } else if (hasMolarMass && hasMole) {
-      if (isNaN(n_mol) || isNaN(M)) return invalidResult();
       resultMass = n_mol * M;
-      formula = 'm = n * M = ' + formatNum(n_mol) + 'mol * ' + formatNum(M) + 'g/mol';
+      formula = 'm = n × M = ' + formatNum(n_mol) + ' mol × ' + formatNum(M) + ' g/mol';
     }
 
     return {
@@ -1459,89 +1683,258 @@ var Calc = (function() {
       moleDisplay: resultMole !== null ? formatNum(Units.fromMol(resultMole, moleUnit || 'mol')) : '',
       molarMassDisplay: resultMolarMass !== null ? formatNum(resultMolarMass) : '',
       formula: formula,
+      error: null,
       rawMass_g: resultMass,
       rawMole_mol: resultMole,
       rawMolarMass: resultMolarMass
     };
   }
 
-  function mixCalculate(c1, unit1, c2, unit2, c3, unit3, v3, volUnit) {
+  function approxEqual(a, b) {
+    var scale = Math.max(Math.abs(a), Math.abs(b), 1e-300);
+    return Math.abs(a - b) <= 1e-12 * scale;
+  }
+
+  function roundTo(value, digits) {
+    var d = Math.max(0, Math.min(8, digits | 0));
+    return Number(value.toFixed(d));
+  }
+
+  /**
+   * 物料衡算：C1·V1 + C2·V2 与 C3·V3 比较。
+   * 全部使用未舍入体积，返回相对误差；target=0 时用两侧绝对值之和作尺度。
+   */
+  function verifyMassBalance(C1, C2, C3, V1_L, V2_L, V3_L, tolerance) {
+    var molA = C1 * V1_L;
+    var molB = C2 * V2_L;
+    var molTotal = molA + molB;
+    var molTarget = C3 * V3_L;
+    var absError = Math.abs(molTotal - molTarget);
+    var scale = Math.max(Math.abs(molTarget), Math.abs(molA) + Math.abs(molB), 1e-300);
+    var relError = absError / scale;
+    return {
+      passed: relError <= tolerance,
+      molA: molA, molB: molB, molTotal: molTotal, molTarget: molTarget,
+      absError: absError, relError: relError, tolerance: tolerance
+    };
+  }
+
+  function mixCalculate(c1, unit1, c2, unit2, c3, unit3, v3, volUnit, roundDigits) {
     if (unit1 !== unit2 || unit1 !== unit3) {
       return { error: '三种浓度必须使用同一种单位；不同单位需先手动换算，不能直接混合计算' };
     }
 
-    var C1 = parseFloat(c1);
-    var C2 = parseFloat(c2);
-    var C3 = parseFloat(c3);
-    var V3_L = Units.toLiter(v3, volUnit);
+    var C1 = Units.parseNumber(c1);
+    var C2 = Units.parseNumber(c2);
+    var C3 = Units.parseNumber(c3);
+    var V3_typed = Units.parseNumber(v3);
 
-    if (isNaN(C1) || isNaN(C2) || isNaN(C3) || isNaN(V3_L)) {
-      return { error: '请输入有效的数值' };
+    if (isNaN(C1) || isNaN(C2) || isNaN(C3) || isNaN(V3_typed)) {
+      return { error: '请输入有效的数值（不支持单位、空格或表达式）' };
     }
-    if (V3_L <= 0) {
-      return { error: '目标体积必须大于 0' };
-    }
+    if (C1 < 0 || C2 < 0 || C3 < 0) return { error: '浓度不能为负数' };
+    if (C1 > MAX_CONC || C2 > MAX_CONC || C3 > MAX_CONC) return { error: '浓度数值过大，请检查单位' };
+    if (V3_typed < 0) return { error: '目标体积不能为负数' };
+    if (V3_typed === 0) return { error: '目标体积必须大于 0' };
 
-    if (Math.abs(C1 - C2) < 1e-10 && Math.abs(C3 - C1) > 1e-10) {
-      return { error: '无法用相同浓度的原液配成不同浓度的溶液' };
-    }
-    if (Math.abs(C1 - C2) < 1e-10 && Math.abs(C3 - C1) < 1e-10) {
+    var V3_L = Units.toLiter(V3_typed, volUnit);
+    if (isNaN(V3_L)) return { error: '体积单位无效' };
+    if (V3_L > MAX_VOL_L) return { error: '目标体积过大，请检查单位' };
+
+    var dp = (roundDigits === undefined || roundDigits === null) ? 3 : roundDigits;
+    var factor = Units.VOL_TO_LITER[volUnit];
+
+    if (approxEqual(C1, C2)) {
+      if (!approxEqual(C3, C1)) {
+        return { error: '无法用相同浓度的原液配成不同浓度的溶液' };
+      }
+      var halfL = V3_L / 2;
+      var halfDisplay = roundTo(halfL / factor, dp);
       return {
-        V1: Units.fromLiter(V3_L / 2, volUnit),
-        V2: Units.fromLiter(V3_L / 2, volUnit),
-        V1_L: V3_L / 2,
-        V2_L: V3_L / 2,
-        warning: '两原液浓度相同，按等体积混合'
+        V1: Units.fromLiter(halfL, volUnit),
+        V2: Units.fromLiter(halfL, volUnit),
+        V1_L: halfL,
+        V2_L: halfL,
+        warning: '两原液浓度相同，按等体积混合（也可全部取 A 或 B，结果相同）',
+        verification: verifyMassBalance(C1, C2, C3, halfL, halfL, V3_L, MODEL_TOL),
+        displayVerification: verifyMassBalance(C1, C2, C3, halfDisplay * factor, halfDisplay * factor, V3_L, DISPLAY_TOL),
+        displayTolerance: DISPLAY_TOL
       };
     }
 
     var V1_L = (C3 - C2) / (C1 - C2) * V3_L;
     var V2_L = V3_L - V1_L;
 
-    if (V1_L < -1e-8 || V2_L < -1e-8) {
-      return { error: '目标浓度超出原液浓度范围，无法配制（计算结果为负体积）' };
+    var tiny = V3_L * 1e-10;
+    if (V1_L < -tiny || V2_L < -tiny) {
+      return { error: '目标浓度超出两种原液的浓度范围，无法配制（所需体积为负）' };
     }
+    V1_L = Math.max(0, V1_L);
+    V2_L = Math.max(0, V2_L);
+
+    var V1Display = Units.fromLiter(V1_L, volUnit);
+    var V2Display = Units.fromLiter(V2_L, volUnit);
+    var v1Rounded = roundTo(V1Display, dp);
+    var v2Rounded = roundTo(V2Display, dp);
 
     return {
-      V1: Units.fromLiter(Math.max(0, V1_L), volUnit),
-      V2: Units.fromLiter(Math.max(0, V2_L), volUnit),
-      V1_L: Math.max(0, V1_L),
-      V2_L: Math.max(0, V2_L),
-      warning: null
+      V1: V1Display,
+      V2: V2Display,
+      V1_L: V1_L,
+      V2_L: V2_L,
+      warning: null,
+      verification: verifyMassBalance(C1, C2, C3, V1_L, V2_L, V3_L, MODEL_TOL),
+      displayVerification: verifyMassBalance(C1, C2, C3, v1Rounded * factor, v2Rounded * factor, V3_L, DISPLAY_TOL),
+      displayTolerance: DISPLAY_TOL,
+      roundedV1: v1Rounded,
+      roundedV2: v2Rounded
     };
   }
 
-  function invalidResult() {
-    return { massDisplay: '——', moleDisplay: '——', molarMassDisplay: '——', formula: '输入无效，请检查' };
+  function invalidResult(message) {
+    return {
+      massDisplay: '——', moleDisplay: '——', molarMassDisplay: '——',
+      formula: '输入无效，请检查', error: message || '输入无效，请检查'
+    };
   }
 
   function formatNum(val) {
-    if (val === null || val === undefined || isNaN(val)) return '——';
+    if (val === null || val === undefined || typeof val !== 'number' || !isFinite(val)) return '——';
     var s = parseFloat(val.toPrecision(10));
     return String(s);
   }
 
-  return { moleCalcFromTwo: moleCalcFromTwo, mixCalculate: mixCalculate, formatNum: formatNum };
+  return {
+    moleCalcFromTwo: moleCalcFromTwo,
+    mixCalculate: mixCalculate,
+    verifyMassBalance: verifyMassBalance,
+    formatNum: formatNum,
+    MAX_CONC: MAX_CONC,
+    MAX_VOL_L: MAX_VOL_L,
+    MODEL_TOL: MODEL_TOL,
+    DISPLAY_TOL: DISPLAY_TOL
+  };
 })();
 </script>
 
-<script>
+<script data-test="core">
 /**
- * 缓冲液 pH 调节计算 — Henderson-Hasselbalch
+ * 缓冲液 pH 调节计算 — Henderson-Hasselbalch 单质子近似
  */
 var BufferCalc = (function() {
 
+  /**
+   * 每个预设都明确：
+   *  - modeB：是否允许输出“加液体积”。多级酸/水自电离不可忽略的体系设为 false。
+   *  - pair：该 pKa 对应的共轭对。
+   *  - startSpecies：三种起始状态具体指什么物质，避免“纯酸/纯碱”歧义。
+   *  - notes：pKa 温度依赖、活度等额外局限。
+   */
   var PRESET_BUFFERS = [
-    { name: '醋酸/醋酸钠', pKa: 4.76, range: '3.6 - 5.6', defaultStart: 'equimolar' },
-    { name: 'Tris/Tris-HCl', pKa: 8.06, range: '7.0 - 9.0', defaultStart: 'base' },
-    { name: '磷酸盐 (pKa2)', pKa: 7.21, range: '6.2 - 8.2', defaultStart: 'equimolar' },
-    { name: '磷酸盐 (pKa1)', pKa: 2.15, range: '1.5 - 2.5', defaultStart: 'equimolar' },
-    { name: '磷酸盐 (pKa3)', pKa: 12.33, range: '11.3 - 13.3', defaultStart: 'equimolar' },
-    { name: '柠檬酸盐 (pKa2)', pKa: 4.76, range: '3.0 - 6.0', defaultStart: 'equimolar' },
-    { name: '甘氨酸 (pKa1)', pKa: 2.35, range: '1.5 - 3.0', defaultStart: 'acid' },
-    { name: '甘氨酸-NaOH (pKa2)', pKa: 9.78, range: '8.8 - 10.8', defaultStart: 'base' },
-    { name: 'HEPES', pKa: 7.55, range: '6.8 - 8.2', defaultStart: 'base' },
-    { name: 'MES', pKa: 6.09, range: '5.5 - 6.7', defaultStart: 'base' }
+    {
+      name: '醋酸/醋酸钠', pKa: 4.76, range: '3.6 - 5.6', defaultStart: 'equimolar',
+      modeB: true, pair: 'CH₃COOH / CH₃COO⁻',
+      startSpecies: {
+        acid: '全 HA：冰醋酸',
+        base: '全 A⁻：醋酸钠 (NaCH₃COO)',
+        equimolar: '醋酸 : 醋酸钠 = 1 : 1'
+      },
+      notes: []
+    },
+    {
+      name: 'Tris/Tris-HCl', pKa: 8.06, range: '7.0 - 9.0', defaultStart: 'base',
+      modeB: true, pair: 'Tris-H⁺ / Tris',
+      startSpecies: {
+        acid: '全 HA：Tris-HCl（Tris 全部质子化）',
+        base: '全 A⁻：Tris 游离碱',
+        equimolar: 'Tris-HCl : Tris 碱 = 1 : 1'
+      },
+      notes: ['Tris 的 pKa 温度系数约 −0.03 /°C，25 °C 与 4 °C 可相差约 0.6，低温实验需按实测校准。']
+    },
+    {
+      name: '磷酸盐 (pKa2)', pKa: 7.21, range: '6.2 - 8.2', defaultStart: 'equimolar',
+      modeB: true, pair: 'H₂PO₄⁻ / HPO₄²⁻',
+      startSpecies: {
+        acid: '全 HA：NaH₂PO₄（注意：不是 H₃PO₄）',
+        base: '全 A⁻：Na₂HPO₄',
+        equimolar: 'NaH₂PO₄ : Na₂HPO₄ = 1 : 1'
+      },
+      notes: ['若用 H₃PO₄ 加 NaOH 跨过 pKa1 配制，需要多步质子转移，不能按本页 1:1 模型折算。']
+    },
+    {
+      name: '磷酸盐 (pKa1)', pKa: 2.15, range: '1.5 - 2.5', defaultStart: 'equimolar',
+      modeB: false, pair: 'H₃PO₄ / H₂PO₄⁻',
+      startSpecies: {
+        acid: '全 HA：H₃PO₄（浓磷酸）',
+        base: '全 A⁻：NaH₂PO₄',
+        equimolar: 'H₃PO₄ : NaH₂PO₄ = 1 : 1'
+      },
+      limitation: 'pKa1 的目标 pH 常低于纯酸溶液自身 pH（0.1 M H₃PO₄ 约 pH 1.6），游离 H⁺ 可达总浓度的 10–30%；只按 HA/A⁻ 转化量折算会低估加酸量，甚至给出相反的加酸/加碱方向。',
+      notes: ['该体系不提供加液体积；模式 A 的 [A⁻]/[HA] 求 pH 仍可用。']
+    },
+    {
+      name: '磷酸盐 (pKa3)', pKa: 12.33, range: '11.3 - 13.3', defaultStart: 'equimolar',
+      modeB: false, pair: 'HPO₄²⁻ / PO₄³⁻',
+      startSpecies: {
+        acid: '全 HA：Na₂HPO₄',
+        base: '全 A⁻：Na₃PO₄',
+        equimolar: 'Na₂HPO₄ : Na₃PO₄ = 1 : 1'
+      },
+      limitation: 'pKa3 体系在 pH > 12 时水自电离（[OH⁻] 可达 0.02 mol/L 量级）和 PO₄³⁻ 水解不可忽略，单质子模型会给出明显偏小的加液量。',
+      notes: ['该体系不提供加液体积；如需配制请使用配方或实测 pH 滴定。']
+    },
+    {
+      name: '柠檬酸盐 (pKa2)', pKa: 4.76, range: '3.0 - 6.0', defaultStart: 'equimolar',
+      modeB: false, pair: 'H₂Cit⁻ / HCit²⁻',
+      startSpecies: {
+        acid: '全 HA：柠檬酸 H₃Cit',
+        base: '全 A⁻：柠檬酸三钠 Cit³⁻',
+        equimolar: 'H₂Cit⁻ : HCit²⁻ = 1 : 1'
+      },
+      limitation: '柠檬酸是三元酸（pKa1 3.13、pKa2 4.76、pKa3 6.40），三个解离常数相互重叠；从柠檬酸或柠檬酸钠起始时，1:1 质子转移模型会显著错估加碱/加酸量。',
+      notes: ['该体系不提供加液体积；模式 A 的 [A⁻]/[HA] 求 pH 仍可用。']
+    },
+    {
+      name: '甘氨酸 (pKa1)', pKa: 2.35, range: '1.5 - 3.0', defaultStart: 'acid',
+      modeB: false, pair: 'Gly⁺ / Gly±（羧基）',
+      startSpecies: {
+        acid: '全 HA：甘氨酸盐酸盐 (Gly·HCl)',
+        base: '全 A⁻：甘氨酸两性离子（中性 Gly）',
+        equimolar: 'Gly·HCl : 中性 Gly = 1 : 1'
+      },
+      limitation: '与磷酸盐 pKa1 相同：低 pH 下游离 H⁺ 占比高，且 Gly·HCl 溶液自身 pH 已接近目标；只按 1:1 转化量折算可能低估加酸量或判断错方向。',
+      notes: ['该体系不提供加液体积；模式 A 的 [A⁻]/[HA] 求 pH 仍可用。']
+    },
+    {
+      name: '甘氨酸-NaOH (pKa2)', pKa: 9.78, range: '8.8 - 10.8', defaultStart: 'base',
+      modeB: true, pair: 'Gly± / Gly⁻（氨基）',
+      startSpecies: {
+        acid: '全 HA：甘氨酸两性离子（中性 Gly）',
+        base: '全 A⁻：甘氨酸钠 (Gly-Na)',
+        equimolar: '中性 Gly : Gly-Na = 1 : 1'
+      },
+      notes: []
+    },
+    {
+      name: 'HEPES', pKa: 7.55, range: '6.8 - 8.2', defaultStart: 'base',
+      modeB: true, pair: 'HEPES 游离酸 / HEPES⁻',
+      startSpecies: {
+        acid: '全 HA：HEPES 游离酸',
+        base: '全 A⁻：HEPES 钠盐',
+        equimolar: 'HEPES 酸 : HEPES 钠盐 = 1 : 1'
+      },
+      notes: ['pKa 温度系数约 −0.014 /°C。']
+    },
+    {
+      name: 'MES', pKa: 6.09, range: '5.5 - 6.7', defaultStart: 'base',
+      modeB: true, pair: 'MES 游离酸 / MES⁻',
+      startSpecies: {
+        acid: '全 HA：MES 游离酸',
+        base: '全 A⁻：MES 钠盐',
+        equimolar: 'MES 酸 : MES 钠盐 = 1 : 1'
+      },
+      notes: []
+    }
   ];
 
   var START_MODES = [
@@ -1550,45 +1943,55 @@ var BufferCalc = (function() {
     { key: 'equimolar', label: '等摩尔混合', desc: '已混合，微调配比' }
   ];
 
+  /**
+   * 只有强酸 (HCl) / 强碱 (NaOH) 可用于定量加液：
+   * 弱酸/弱碱或“与缓冲体系相同的酸”加入后会同时改变缓冲对总浓度，
+   * 不能按 1:1 质子转移折算。数据保留在库中供参考，但不进入调节剂选择。
+   */
+  var DENSITY_SOURCE = '20 °C 常用溶液密度表近似值（约 ±0.005 g/mL；以厂商 COA 或实测为准）';
+
   var REGULATOR_DB = {
     HCl: {
-      name: '盐酸',
-      molarMass: 36.46,
+      name: '盐酸', formula: 'HCl', molarMass: 36.46, regulatorType: 'acid',
+      strong: true, usableForDosing: true,
       densityMap: { 10: 1.048, 20: 1.098, 30: 1.149, 36: 1.179, 38: 1.188 },
       commonHint: '浓盐酸约 36-38%，密度约 1.18 g/mL'
     },
     NaOH: {
-      name: '氢氧化钠',
-      molarMass: 40.00,
+      name: '氢氧化钠', formula: 'NaOH', molarMass: 40.00, regulatorType: 'base',
+      strong: true, usableForDosing: true,
       densityMap: { 10: 1.109, 20: 1.219, 30: 1.327, 40: 1.430, 50: 1.525 },
-      commonHint: '浓NaOH溶液约 30-50%，密度约 1.33-1.53 g/mL'
+      commonHint: '浓 NaOH 溶液约 30-50%，密度约 1.33-1.53 g/mL'
     },
     '冰醋酸': {
-      name: '冰醋酸',
-      molarMass: 60.05,
+      name: '冰醋酸', formula: 'CH₃COOH', molarMass: 60.05, regulatorType: 'acid',
+      strong: false, usableForDosing: false,
+      dosingReason: '冰醋酸是弱酸，且与醋酸缓冲体系同种酸；加入后既改变 [HA]/[A⁻] 又增加缓冲对总浓度，不能按 1:1 强酸计量。请改用 HCl。',
       densityMap: { 100: 1.049 },
-      commonHint: '冰醋酸为纯醋酸（~100%），密度约 1.05 g/mL'
+      commonHint: '冰醋酸为纯醋酸（约 100%），密度约 1.05 g/mL'
     },
     '浓磷酸': {
-      name: '磷酸',
-      molarMass: 98.00,
+      name: '磷酸', formula: 'H₃PO₄', molarMass: 98.00, regulatorType: 'acid',
+      strong: false, usableForDosing: false,
+      dosingReason: 'H₃PO₄ 是三元酸。在 pH > 3 时每分子约可释放 2 个质子，按 1:1 计量会低估用酸量；同时会向体系引入磷酸根。请改用 HCl。',
       densityMap: { 85: 1.689 },
       commonHint: '浓磷酸约 85%，密度约 1.69 g/mL'
     },
     '浓氨水': {
-      name: '氨水',
-      molarMass: 35.05,
+      name: '氨水', formula: 'NH₃·H₂O', molarMass: 35.05, regulatorType: 'base',
+      strong: false, usableForDosing: false,
+      dosingReason: '氨水是弱碱（NH₄⁺ pKa 9.25）。在 pH < 9 时几乎全部质子化，1:1 计量不成立，且会引入 NH₄⁺。请改用 NaOH。',
       densityMap: { 10: 0.958, 25: 0.907, 28: 0.898 },
       commonHint: '浓氨水约 25-28%，密度约 0.90 g/mL'
     }
   };
 
   var BUFFER_REGULATOR_MAP = {
-    '醋酸/醋酸钠':        { acid: '冰醋酸', base: 'NaOH' },
+    '醋酸/醋酸钠':        { acid: 'HCl', base: 'NaOH' },
     'Tris/Tris-HCl':      { acid: 'HCl', base: 'NaOH' },
-    '磷酸盐 (pKa2)':      { acid: '浓磷酸', base: 'NaOH' },
-    '磷酸盐 (pKa1)':      { acid: '浓磷酸', base: 'NaOH' },
-    '磷酸盐 (pKa3)':      { acid: '浓磷酸', base: 'NaOH' },
+    '磷酸盐 (pKa2)':      { acid: 'HCl', base: 'NaOH' },
+    '磷酸盐 (pKa1)':      { acid: 'HCl', base: 'NaOH' },
+    '磷酸盐 (pKa3)':      { acid: 'HCl', base: 'NaOH' },
     '柠檬酸盐 (pKa2)':    { acid: 'HCl', base: 'NaOH' },
     '甘氨酸 (pKa1)':      { acid: 'HCl', base: 'NaOH' },
     '甘氨酸-NaOH (pKa2)': { acid: 'HCl', base: 'NaOH' },
@@ -1605,30 +2008,87 @@ var BufferCalc = (function() {
   };
 
   function percentToMolar(percent, density, molarMass) {
-    return (percent / 100) * density * 1000 / molarMass;
+    var p = Units.parseNumber(percent);
+    var d = Units.parseNumber(density);
+    var M = Units.parseNumber(molarMass);
+    if (isNaN(p) || isNaN(d) || isNaN(M) || p <= 0 || p > 100 || d <= 0 || M <= 0) return NaN;
+    return (p / 100) * d * 1000 / M;
   }
 
-  function lookupDensity(chemical, percent) {
+  /**
+   * 密度查表：精确命中返回 exact；未收录时允许在 ±5 个百分点内使用最近档，
+   * 但必须通过 exact=false + note 明确告知调用方与用户；超出范围直接报错。
+   */
+  function lookupDensityInfo(chemical, percent) {
     var db = REGULATOR_DB[chemical];
-    if (!db) return null;
+    if (!db) return { ok: false, error: '未知调节剂：' + chemical };
+    var pct = Units.parseNumber(percent);
+    if (isNaN(pct) || pct <= 0 || pct > 100) {
+      return { ok: false, error: '质量分数应在 0–100% 之间' };
+    }
     var map = db.densityMap;
     var keys = Object.keys(map).map(Number).sort(function(a, b) { return a - b; });
-    if (keys.length === 0) return null;
-    if (map[percent] !== undefined) return map[percent];
-    var closest = keys[0], minDiff = Math.abs(percent - keys[0]);
-    for (var i = 1; i < keys.length; i++) {
-      var diff = Math.abs(percent - keys[i]);
-      if (diff < minDiff) { minDiff = diff; closest = keys[i]; }
+    if (keys.length === 0) return { ok: false, error: '该调节剂没有密度数据，请手动输入' };
+
+    if (map[pct] !== undefined) {
+      return {
+        ok: true, exact: true, density: map[pct],
+        requestedPercent: pct, usedPercent: pct,
+        source: DENSITY_SOURCE,
+        note: '已收录 ' + pct + '% 的密度'
+      };
     }
-    return map[closest];
+
+    var closest = keys[0];
+    for (var i = 1; i < keys.length; i++) {
+      if (Math.abs(pct - keys[i]) < Math.abs(pct - closest)) closest = keys[i];
+    }
+    var diff = Math.abs(pct - closest);
+    if (diff > 5) {
+      return {
+        ok: false,
+        error: '未收录 ' + pct + '%，最近档 ' + closest + '% 相差 ' + diff.toFixed(1) +
+          ' 个百分点，超出近似范围。请手动输入实测密度。',
+        requestedPercent: pct, usedPercent: closest
+      };
+    }
+    return {
+      ok: true, exact: false, density: map[closest],
+      requestedPercent: pct, usedPercent: closest, difference: diff,
+      source: DENSITY_SOURCE,
+      note: '未收录 ' + pct + '%，采用最近档 ' + closest + '% 的密度（近似，误差随浓度差增大）'
+    };
   }
 
   function getRegulatorMolarity(chemical, percent, densityOverride) {
     var db = REGULATOR_DB[chemical];
     if (!db) return { error: '未知调节剂: ' + chemical };
-    var density = densityOverride || lookupDensity(chemical, percent);
-    if (!density) return { error: '未找到 ' + chemical + ' ' + percent + '% 对应的密度数据' };
-    return { molarity: percentToMolar(percent, density, db.molarMass), density: density, molarMass: db.molarMass, chemical: chemical, percent: percent };
+    var info;
+    if (densityOverride !== undefined && densityOverride !== null && String(densityOverride).trim() !== '') {
+      var d = Units.parseNumber(densityOverride);
+      if (isNaN(d) || d < 0.5 || d > 2.5) {
+        return { error: '手动密度应在 0.5–2.5 g/mL 之间' };
+      }
+      info = {
+        ok: true, exact: false, density: d, manual: true,
+        requestedPercent: Units.parseNumber(percent), usedPercent: Units.parseNumber(percent),
+        source: '手动输入', note: '使用手动输入的密度'
+      };
+    } else {
+      info = lookupDensityInfo(chemical, percent);
+      if (!info.ok) return { error: info.error };
+    }
+    var pct = Units.parseNumber(percent);
+    if (isNaN(pct) || pct <= 0 || pct > 100) return { error: '质量分数应在 0–100% 之间' };
+    var molarity = percentToMolar(pct, info.density, db.molarMass);
+    if (!isFinite(molarity) || molarity <= 0) return { error: '无法由百分比和密度换算摩尔浓度' };
+    return {
+      molarity: molarity, density: info.density, molarMass: db.molarMass,
+      chemical: chemical, percent: pct,
+      exact: !!info.exact, approximate: !info.exact,
+      source: info.source, note: info.note,
+      requestedPercent: info.requestedPercent, usedPercent: info.usedPercent
+    };
   }
 
   function getRatioFromPh(pH, pKa) {
@@ -1639,43 +2099,117 @@ var BufferCalc = (function() {
     return pKa + Math.log10(ratio);
   }
 
-  function recommendRegulator(bufferName, targetPh, pKa) {
-    var map = BUFFER_REGULATOR_MAP[bufferName];
-    if (!map) {
-      if (targetPh > pKa) return { chemical: 'NaOH', direction: 'base', hint: '推荐加碱 (NaOH)' };
-      return { chemical: 'HCl', direction: 'acid', hint: '推荐加酸 (HCl)' };
+  function getPresetByName(name) {
+    for (var i = 0; i < PRESET_BUFFERS.length; i++) {
+      if (PRESET_BUFFERS[i].name === name) return PRESET_BUFFERS[i];
     }
-    if (targetPh > pKa) {
-      var chem = map.base;
-      var db = REGULATOR_DB[chem];
-      return { chemical: chem, direction: 'base', hint: '推荐加碱 (' + (db ? db.name : chem) + ')' };
-    } else {
-      var chem = map.acid;
-      var db = REGULATOR_DB[chem];
-      return { chemical: chem, direction: 'acid', hint: '推荐加酸 (' + (db ? db.name : chem) + ')' };
-    }
+    return null;
   }
 
-  function calcBufferAdjust(params) {
-    var totalConc = params.totalConc || 0, volume = params.volume || 0, pKa = params.pKa || 0, targetPh = params.targetPh || 0, regulatorConc = params.regulatorConc || 1, startMode = params.startMode || 'equimolar';
+  function getPresetSupport(presetOrName) {
+    var preset = typeof presetOrName === 'string' ? getPresetByName(presetOrName) : presetOrName;
+    if (!preset) {
+      return {
+        modeB: true,
+        reason: '',
+        notes: ['自定义 pKa 按单质子 HA/A⁻ 模型处理；请确认该 pKa 对应的共轭对，且调节剂为强酸/强碱。'],
+        startSpecies: null,
+        pair: ''
+      };
+    }
+    return {
+      modeB: preset.modeB !== false,
+      reason: preset.limitation || '',
+      notes: preset.notes || [],
+      startSpecies: preset.startSpecies || null,
+      pair: preset.pair || ''
+    };
+  }
 
-    if (!totalConc || totalConc <= 0) return { error: '请输入有效的总浓度' };
-    if (!volume || volume <= 0) return { error: '请输入有效的总体积' };
-    if (pKa <= 0) return { error: '请输入有效的 pKa 值' };
-    if (targetPh <= 0 || targetPh > 14) return { error: '目标 pH 应在 0-14 之间' };
-    if (!regulatorConc || regulatorConc <= 0) return { error: '请输入有效的调节剂浓度' };
+  function getStartSpecies(preset, mode) {
+    if (!preset || !preset.startSpecies) return '';
+    return preset.startSpecies[mode] || '';
+  }
+
+  function isRegulatorUsable(chemical) {
+    var db = REGULATOR_DB[chemical];
+    return !!(db && db.usableForDosing);
+  }
+
+  function recommendRegulator(bufferName, targetPh, pKa) {
+    var map = BUFFER_REGULATOR_MAP[bufferName];
+    var direction = Units.parseNumber(targetPh) > Units.parseNumber(pKa) ? 'base' : 'acid';
+    var chem = map ? map[direction] : (direction === 'base' ? 'NaOH' : 'HCl');
+    if (!isRegulatorUsable(chem)) chem = direction === 'base' ? 'NaOH' : 'HCl';
+    var db = REGULATOR_DB[chem];
+    return {
+      chemical: chem,
+      direction: direction,
+      hint: '推荐加' + (direction === 'base' ? '碱' : '酸') + ' (' + (db ? db.name : chem) + ')'
+    };
+  }
+
+  /**
+   * 缓冲液加液量估算。
+   * 单位约定（内部）：totalConc = mmol/L (mM)，volume = mL，
+   * regulatorConc = mol/L => mmol/mL，返回值 regulatorVol 单位为 mL。
+   */
+  function calcBufferAdjust(params) {
+    var totalConc = Units.parseNumber(params.totalConc);
+    var volume = Units.parseNumber(params.volume);
+    var pKa = Units.parseNumber(params.pKa);
+    var targetPh = Units.parseNumber(params.targetPh);
+    var regulatorConc = Units.parseNumber(params.regulatorConc);
+    var startMode = params.startMode || 'equimolar';
+
+    if (isNaN(totalConc) || totalConc <= 0) return { error: '总浓度必须大于 0' };
+    if (isNaN(volume) || volume <= 0) return { error: '总体积必须大于 0' };
+    if (isNaN(pKa) || pKa < 0 || pKa > 14) return { error: 'pKa 应在 0–14 之间' };
+    if (isNaN(targetPh) || targetPh < 0 || targetPh > 14) return { error: '目标 pH 应在 0–14 之间' };
+    if (isNaN(regulatorConc) || regulatorConc <= 0) return { error: '调节剂浓度必须大于 0' };
+    if (['base', 'acid', 'equimolar'].indexOf(startMode) < 0) return { error: '未知的起始状态' };
+    if (params.regulatorChemical && !isRegulatorUsable(params.regulatorChemical)) {
+      var rdb = REGULATOR_DB[params.regulatorChemical];
+      return { error: rdb && rdb.dosingReason ? rdb.dosingReason : '该调节剂不能用于定量加液，请改用 HCl 或 NaOH' };
+    }
+    if (params.presetName) {
+      var support = getPresetSupport(params.presetName);
+      if (!support.modeB) {
+        return { error: (support.reason || '该缓冲对不支持定量加液') + ' 本工具不提供该体系的加液体积。' };
+      }
+    }
 
     var ratio = getRatioFromPh(targetPh, pKa);
-    var targetHA = totalConc / (1 + ratio);
-    var targetA  = totalConc * ratio / (1 + ratio);
-    var totalMmol = totalConc * volume / 1000;
-    var targetHAmmol = targetHA * volume / 1000;
-    var targetAmmol  = targetA  * volume / 1000;
+    if (!isFinite(ratio) || ratio < 0) return { error: '目标 pH 与 pKa 的差值超出可计算范围' };
+
+    // 单质子 1:1 转化模型忽略了游离 H⁺/OH⁻ 的强离子当量。
+    // 当它们相对总浓度不可忽略时，误差会迅速放大，直接拒绝而不是给出假精确值。
+    var concM = totalConc / 1000;
+    var freeH = Math.pow(10, -targetPh);
+    var freeOH = freeH > 0 ? 1e-14 / freeH : 0;
+    var freeRel = Math.abs(freeH - freeOH) / concM;
+    if (freeRel > 0.10) {
+      return {
+        error: '目标 pH 下游离 H⁺/OH⁻ 约为缓冲对总浓度的 ' + (freeRel * 100).toFixed(0) +
+          '%，单纯 1:1 转化模型不可靠。请提高缓冲对浓度，或改用其他缓冲体系。'
+      };
+    }
+    var freeWarning = freeRel > 0.02
+      ? '目标 pH 下游离 H⁺/OH⁻ 约占总浓度的 ' + (freeRel * 100).toFixed(1) +
+        '%，模型未做完整电荷平衡，结果可能偏低，建议实测校准。'
+      : '';
+
+    var totalMmol = totalConc * volume; // mM × mL = μmol? 1 mM=1 μmol/mL => mM*mL=μmol; /1000 = mmol
+    totalMmol = totalMmol / 1000; // mmol
+    if (!isFinite(totalMmol) || totalMmol <= 0) return { error: '总物料量超出可计算范围' };
+
+    var targetHAmmol = totalMmol / (1 + ratio);
+    var targetAmmol = totalMmol - targetHAmmol;
 
     var initialHA, initialA, startLabel;
     if (startMode === 'base') {
       initialHA = 0; initialA = totalMmol;
-      startLabel = '纯碱 (全 A-)';
+      startLabel = '纯碱 (全 A⁻)';
     } else if (startMode === 'acid') {
       initialHA = totalMmol; initialA = 0;
       startLabel = '纯酸 (全 HA)';
@@ -1684,63 +2218,140 @@ var BufferCalc = (function() {
       startLabel = '等摩尔混合';
     }
 
-    var deltaHA = targetHAmmol - initialHA;
+    var deltaHA = targetHAmmol - initialHA; // >0 需要加酸把 A⁻ 转成 HA
     var deltaAbs = Math.abs(deltaHA);
-    var regulatorVol = deltaAbs / regulatorConc;
-    var actualType = deltaHA >= 0 ? 'acid' : 'base';
-    var regulatorLabel = actualType === 'acid' ? '加酸' : '加碱';
+    var regulatorVolMl = deltaAbs / regulatorConc; // mmol ÷ (mmol/mL) = mL
+    if (!isFinite(regulatorVolMl)) return { error: '所需调节剂体积超出可计算范围' };
 
-    var haFrac = (1 / (1 + ratio) * 100).toFixed(1);
-    var formula = '[A-]/[HA] = 10^(' + targetPh.toFixed(2) + ' - ' + pKa.toFixed(2) + ') = ' + ratio.toFixed(4) + ', [HA] = ' + haFrac + '% x 总浓度';
-
-    if (startMode === 'base') {
-      formula += ', 纯碱起始需加酸 ' + deltaAbs.toFixed(1) + ' mmol';
-    } else if (startMode === 'acid') {
-      formula += ', 纯酸起始需加碱 ' + deltaAbs.toFixed(1) + ' mmol';
+    var actualType, regulatorLabel;
+    if (deltaAbs < 1e-12) {
+      actualType = 'none';
+      regulatorLabel = '无需调节';
+    } else if (deltaHA > 0) {
+      actualType = 'acid';
+      regulatorLabel = '加酸';
     } else {
-      formula += ', ' + (deltaHA >= 0 ? '加酸' : '加碱') + ' ' + deltaAbs.toFixed(1) + ' mmol';
+      actualType = 'base';
+      regulatorLabel = '加碱';
     }
 
+    if (regulatorVolMl > volume) {
+      return {
+        error: '所需调节剂体积约 ' + regulatorVolMl.toFixed(1) + ' mL，已超过目标体积 ' +
+          volume + ' mL。请提高调节剂浓度、降低缓冲对浓度，或改用更接近 pKa 的目标 pH。'
+      };
+    }
+
+    var finalVolMl = volume + regulatorVolMl;
+    var dilutionPct = regulatorVolMl / volume * 100;
+    var concIfNotMadeUp = totalConc * volume / finalVolMl;
+
+    var warnings = [];
+    if (freeWarning) warnings.push(freeWarning);
+    var dpH = Math.abs(targetPh - pKa);
+    var quality;
+    if (dpH <= 1) {
+      quality = 'good';
+    } else if (dpH <= 2) {
+      quality = 'weak';
+      warnings.push('目标 pH 距 pKa 约 ' + dpH.toFixed(2) + ' 个单位，缓冲能力较弱，微小加液误差会造成较大 pH 偏差。');
+    } else {
+      quality = 'outside';
+      warnings.push('目标 pH 超出常用缓冲范围 (pKa ± 2)，该缓冲对几乎没有有效缓冲能力，结果仅供参考。');
+    }
+    if (dilutionPct >= 0.5) {
+      warnings.push('调节剂体积占最终定容体积约 ' + dilutionPct.toFixed(1) +
+        '%。若先配好目标体积的缓冲液再加入调节剂且不补溶剂，终体积约 ' + finalVolMl.toFixed(1) +
+        ' mL，缓冲对浓度会降至约 ' + concIfNotMadeUp.toFixed(3) + ' mM（原 ' + totalConc.toFixed(3) +
+        ' mM）。正确操作：加入调节剂后定容至目标体积。');
+    }
+    if (params.approximateDensity) {
+      warnings.push('调节剂摩尔浓度由近似密度换算得到，加液体积应按近似值理解。');
+    }
+
+    var haFrac = (1 / (1 + ratio) * 100).toFixed(1);
+    var formula = '[A⁻]/[HA] = 10^(' + targetPh.toFixed(2) + ' − ' + pKa.toFixed(2) + ') = ' + ratio.toFixed(4) +
+      '；[HA] 占总浓度 ' + haFrac + '%，目标 HA = ' + targetHAmmol.toFixed(3) +
+      ' mmol，起始 HA = ' + initialHA.toFixed(3) + ' mmol，Δ = ' + deltaHA.toFixed(3) + ' mmol';
+
     return {
-      targetPh: targetPh, ratio: ratio,
-      targetHA: targetHAmmol, targetA: targetAmmol,
-      initialHA: initialHA, initialA: initialA,
-      deltaHA: deltaHA, deltaAbs: deltaAbs,
-      regulatorVol: regulatorVol,
+      targetPh: targetPh,
+      pKa: pKa,
+      ratio: ratio,
+      totalMmol: totalMmol,
+      targetHA: targetHAmmol,
+      targetA: targetAmmol,
+      initialHA: initialHA,
+      initialA: initialA,
+      deltaHA: deltaHA,
+      deltaAbs: deltaAbs,
+      deltaMmol: deltaAbs,
+      regulatorVol: regulatorVolMl,
+      regulatorVolMl: regulatorVolMl,
       regulatorType: actualType,
       regulatorLabel: regulatorLabel,
       startLabel: startLabel,
+      finalVolumeMl: finalVolMl,
+      dilutionPercent: dilutionPct,
+      concentrationIfNotMadeUp: concIfNotMadeUp,
+      quality: quality,
+      warnings: warnings,
+      warning: warnings.join(' '),
       formula: formula,
       error: null
     };
   }
 
   function calcPhFromConcentrations(haConc, aConc, pKa) {
-    if (!haConc || haConc <= 0) return { error: '请输入有效的 [HA] 浓度' };
-    if (!aConc || aConc <= 0) return { error: '请输入有效的 [A-] 浓度' };
-    if (pKa <= 0) return { error: '请输入有效的 pKa 值' };
-    var ratio = aConc / haConc;
-    var pH = getPhFromRatio(ratio, pKa);
-    return { pH: pH, ratio: ratio, error: null };
+    var ha = Units.parseNumber(haConc);
+    var a = Units.parseNumber(aConc);
+    var p = Units.parseNumber(pKa);
+    if (isNaN(ha) || ha <= 0) return { error: '[HA] 必须大于 0' };
+    if (isNaN(a) || a <= 0) return { error: '[A⁻] 必须大于 0' };
+    if (isNaN(p) || p < 0 || p > 14) return { error: 'pKa 应在 0–14 之间' };
+    var ratio = a / ha;
+    var pH = getPhFromRatio(ratio, p);
+    if (!isFinite(pH)) return { error: '浓度比值超出可计算范围' };
+    var warning = '';
+    if (pH < 0 || pH > 14) {
+      warning = '计算得到的 pH 超出 0–14，说明输入的浓度比在本模型下不合理，请检查。';
+    }
+    return { pH: pH, ratio: ratio, warning: warning, error: null };
   }
 
+  /**
+   * 旧接口，保留供外部调用；内部不再使用。
+   * 返回把“全 A⁻”调到目标 pH 所需强酸的体积（mL）。
+   */
   function calcAcidForBase(targetPh, pKa, totalConcM, volumeL, acidConcM) {
-    var ratio = Math.pow(10, targetPh - pKa);
-    var acidFrac = 1 / (1 + ratio);
-    var molesAcid = totalConcM * acidFrac * volumeL;
-    return (molesAcid / acidConcM) * 1000;
+    var r = getRatioFromPh(Units.parseNumber(targetPh), Units.parseNumber(pKa));
+    var acidFrac = 1 / (1 + r);
+    var molesAcid = Units.parseNumber(totalConcM) * acidFrac * Units.parseNumber(volumeL);
+    return (molesAcid / Units.parseNumber(acidConcM)) * 1000;
   }
 
   return {
-    PRESET_BUFFERS: PRESET_BUFFERS, START_MODES: START_MODES, REGULATOR_DB: REGULATOR_DB, BUFFER_REGULATOR_MAP: BUFFER_REGULATOR_MAP, REGULATOR_TYPES: REGULATOR_TYPES,
-    percentToMolar: percentToMolar, lookupDensity: lookupDensity, getRegulatorMolarity: getRegulatorMolarity,
-    recommendRegulator: recommendRegulator, getRatioFromPh: getRatioFromPh, getPhFromRatio: getPhFromRatio,
-    calcBufferAdjust: calcBufferAdjust, calcPhFromConcentrations: calcPhFromConcentrations, calcAcidForBase: calcAcidForBase
+    PRESET_BUFFERS: PRESET_BUFFERS, START_MODES: START_MODES, REGULATOR_DB: REGULATOR_DB,
+    BUFFER_REGULATOR_MAP: BUFFER_REGULATOR_MAP, REGULATOR_TYPES: REGULATOR_TYPES,
+    DENSITY_SOURCE: DENSITY_SOURCE,
+    percentToMolar: percentToMolar,
+    lookupDensityInfo: lookupDensityInfo,
+    getRegulatorMolarity: getRegulatorMolarity,
+    getPresetByName: getPresetByName,
+    getPresetSupport: getPresetSupport,
+    getStartSpecies: getStartSpecies,
+    isRegulatorUsable: isRegulatorUsable,
+    recommendRegulator: recommendRegulator,
+    getRatioFromPh: getRatioFromPh,
+    getPhFromRatio: getPhFromRatio,
+    calcBufferAdjust: calcBufferAdjust,
+    calcPhFromConcentrations: calcPhFromConcentrations,
+    calcAcidForBase: calcAcidForBase
   };
 })();
 </script>
 
-<script>
+<script data-test="core">
 /**
  * 溶液配制计算
  */
@@ -1784,11 +2395,15 @@ var PrepareCalc = (function() {
   };
 
   function prepareSolution(params) {
-    var molarMass = params.molarMass, concValue = params.concValue, concUnit = params.concUnit, volValue = params.volValue, volUnit = params.volUnit;
+    var molarMass = Units.parseNumber(params.molarMass);
+    var concValue = Units.parseNumber(params.concValue);
+    var volValue = Units.parseNumber(params.volValue);
+    var concUnit = params.concUnit;
+    var volUnit = params.volUnit;
 
-    if (!molarMass || molarMass <= 0) return { error: '请选择化合物' };
-    if (!concValue || concValue <= 0) return { error: '请输入有效的浓度' };
-    if (!volValue || volValue <= 0) return { error: '请输入有效的体积' };
+    if (isNaN(molarMass) || molarMass <= 0) return { error: '请选择化合物或输入大于 0 的摩尔质量' };
+    if (isNaN(concValue) || concValue <= 0) return { error: '浓度必须大于 0' };
+    if (isNaN(volValue) || volValue <= 0) return { error: '体积必须大于 0' };
 
     var concGLFactor = CONC_TO_GL[concUnit];
     var volLFactor = VOL_TO_L[volUnit];
@@ -1800,147 +2415,412 @@ var PrepareCalc = (function() {
       concGL = concValue * concGLFactor * molarMass;
     } else if (concUnit === 'g/L') {
       concGL = concValue;
-    } else if (concUnit === '%(w/v)') {
+    } else { // %(w/v)
       concGL = concValue * 10;
     }
 
     var volL = volValue * volLFactor;
     var massGram = concGL * volL;
+    if (!isFinite(massGram) || massGram <= 0) return { error: '结果超出可计算范围，请检查浓度/体积单位' };
 
     var massDisplay, massUnit;
     if (massGram >= 1) {
-      massDisplay = massGram.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+      massDisplay = trimZeros(massGram.toFixed(3));
       massUnit = 'g';
     } else if (massGram >= 0.001) {
-      massDisplay = (massGram * 1000).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+      massDisplay = trimZeros((massGram * 1000).toFixed(2));
       massUnit = 'mg';
-    } else {
-      massDisplay = (massGram * 1000000).toFixed(1).replace(/0+$/, '').replace(/\.$/, '');
+    } else if (massGram >= 1e-6) {
+      massDisplay = trimZeros((massGram * 1000000).toFixed(2));
       massUnit = 'μg';
-    }
-
-    var finalVol = volValue + ' ' + volUnit;
-    var solventVol = volValue * 0.8;
-    var solventDisplay;
-    if (volUnit === 'L') {
-      solventDisplay = (solventVol * 1000).toFixed(0) + ' mL';
-    } else if (volUnit === 'mL') {
-      solventDisplay = solventVol.toFixed(0) + ' ' + volUnit;
     } else {
-      solventDisplay = solventVol.toFixed(0) + ' ' + volUnit;
+      return { error: '所需质量小于 1 μg，超出常规称量范围，请调整浓度或体积' };
     }
 
-    var instructions = '称取 ' + massDisplay + ' ' + massUnit + '，用约 ' + solventDisplay + ' 溶剂溶解，定容至 ' + finalVol;
+    var finalVol = trimZeros(String(volValue)) + ' ' + volUnit;
+    var solventVol = volValue * 0.8;
+    var solventDisplay = formatSolventVolume(solventVol, volUnit);
 
-    return { massGram: massGram, massDisplay: massDisplay, massUnit: massUnit, finalVol: finalVol, concGL: concGL, instructions: instructions, error: null };
+    var instructions = '称取 ' + massDisplay + ' ' + massUnit + '，先用约 ' + solventDisplay +
+      ' 溶剂溶解（约为终体积的 80%），再定容至 ' + finalVol + '。';
+
+    return {
+      massGram: massGram, massDisplay: massDisplay, massUnit: massUnit,
+      finalVol: finalVol, concGL: concGL, instructions: instructions, error: null
+    };
   }
 
-  return { COMPOUNDS: COMPOUNDS, CONC_TO_GL: CONC_TO_GL, VOL_TO_L: VOL_TO_L, prepareSolution: prepareSolution };
+  function trimZeros(s) {
+    return String(s).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+  }
+
+  function formatSolventVolume(v, unit) {
+    var ml = unit === 'L' ? v * 1000 : (unit === 'uL' ? v / 1000 : v);
+    if (ml >= 1) return trimZeros(ml.toFixed(2)) + ' mL';
+    if (ml >= 0.001) return trimZeros((ml * 1000).toFixed(1)) + ' μL';
+    return '少量（<1 μL）';
+  }
+
+  return {
+    COMPOUNDS: COMPOUNDS, CONC_TO_GL: CONC_TO_GL, VOL_TO_L: VOL_TO_L,
+    prepareSolution: prepareSolution, trimZeros: trimZeros
+  };
 })();
 </script>
 
-<script>
+<script data-test="core">
 /**
- * 本地存储
+ * 本地存储（localStorage）
+ *
+ * 设计原则：
+ *  - 所有读写都捕获异常；存储不可用/超限时计算功能不受影响。
+ *  - 所有读出的数据都做结构校验（历史记录、设置、自定义试剂、导入文件），
+ *    非法数据被丢弃或回退默认值，绝不直接进入渲染层。
+ *  - 写失败返回 false，并通过 onError 回调给 UI 一次性提示（节流）。
  */
 var Storage = (function() {
   var MAX_HISTORY = 10;
+  var MAX_CUSTOM = 200;
+  var HISTORY_KEYS = ['hist_mole', 'hist_mix', 'hist_buffer'];
 
   var DEFAULT_SETTINGS = {
     decimalPlaces: 3,
     defaultMassUnit: 'g',
     defaultVolUnit: 'mL',
-    defaultConcUnit: '%',
+    defaultConcUnit: '%(w/v)',
     historyEnabled: true,
     theme: 'morandi'
   };
+  var THEMES = ['morandi', 'indigo', 'forest'];
+  var MASS_UNITS = ['mg', 'g', 'kg'];
+  var VOL_UNITS = ['mL', 'L'];
+  var CONC_UNITS = ['%(w/v)', 'mol/L', 'g/L', 'ppm'];
+  var DECIMALS = [1, 2, 3, 4, 5];
+
+  var errorHandler = null;
+  var lastError = '';
+  var lastReportAt = 0;
+
+  function report(message) {
+    lastError = message;
+    var now = Date.now();
+    if (now - lastReportAt < 4000) return;
+    lastReportAt = now;
+    if (typeof errorHandler === 'function') {
+      try { errorHandler(message); } catch (e) { /* UI 不可用时忽略 */ }
+    }
+  }
+
+  function setErrorHandler(fn) { errorHandler = fn; }
+  function getLastError() { return lastError; }
+
+  function hasLocalStorage() {
+    return typeof localStorage !== 'undefined' && localStorage !== null;
+  }
+
+  function isAvailable() {
+    try {
+      if (!hasLocalStorage()) return false;
+      var k = '__solucalc_probe__';
+      localStorage.setItem(k, '1');
+      localStorage.removeItem(k);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function readJSON(key, fallback) {
+    try {
+      if (!hasLocalStorage()) return fallback;
+      var raw = localStorage.getItem(key);
+      if (raw === null || raw === '') return fallback;
+      return JSON.parse(raw);
+    } catch (e) {
+      report('读取本地数据失败，已使用默认值（浏览器可能禁用了存储，或数据已损坏）');
+      return fallback;
+    }
+  }
+
+  function writeJSON(key, value) {
+    try {
+      if (!hasLocalStorage()) {
+        report('当前浏览器不可用本地存储：设置和历史不会保存，计算功能不受影响');
+        return false;
+      }
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (e) {
+      report('保存失败（存储空间不足或浏览器禁用了本地存储），计算仍可继续');
+      return false;
+    }
+  }
+
+  function isPlainObject(v) {
+    return !!v && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  function sanitizePrimitive(v, depth) {
+    if (v === null || v === undefined) return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (typeof v === 'string') return v.slice(0, 200);
+    if (typeof v === 'boolean') return v;
+    if (depth > 2) return null;
+    if (Array.isArray(v)) {
+      return v.slice(0, 10).map(function(x) { return sanitizePrimitive(x, depth + 1); });
+    }
+    if (isPlainObject(v)) {
+      var out = {};
+      Object.keys(v).slice(0, 30).forEach(function(k) {
+        // 防止导入文件通过 __proto__ 等键污染原型
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        out[k] = sanitizePrimitive(v[k], depth + 1);
+      });
+      return out;
+    }
+    return null;
+  }
+
+  function sanitizeRecord(record) {
+    if (!isPlainObject(record)) return null;
+    var out = sanitizePrimitive(record, 0);
+    return isPlainObject(out) ? out : null;
+  }
+
+  function normalizeHistory(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    var limit = Math.min(list.length, 1000);
+    for (var i = 0; i < limit && out.length < MAX_HISTORY; i++) {
+      var rec = sanitizeRecord(list[i]);
+      if (rec) out.push(rec);
+    }
+    return out;
+  }
+
+  function normalizeSettings(raw) {
+    var src = isPlainObject(raw) ? raw : {};
+    var dp = Number(src.decimalPlaces);
+    // 旧版本把质量-体积百分比存成 '%'，统一迁移为 '%(w/v)' 以免与质量百分比混淆
+    var conc = src.defaultConcUnit === '%' ? '%(w/v)' : src.defaultConcUnit;
+    return {
+      decimalPlaces: DECIMALS.indexOf(dp) >= 0 ? dp : DEFAULT_SETTINGS.decimalPlaces,
+      defaultMassUnit: MASS_UNITS.indexOf(src.defaultMassUnit) >= 0 ? src.defaultMassUnit : DEFAULT_SETTINGS.defaultMassUnit,
+      defaultVolUnit: VOL_UNITS.indexOf(src.defaultVolUnit) >= 0 ? src.defaultVolUnit : DEFAULT_SETTINGS.defaultVolUnit,
+      defaultConcUnit: CONC_UNITS.indexOf(conc) >= 0 ? conc : DEFAULT_SETTINGS.defaultConcUnit,
+      historyEnabled: typeof src.historyEnabled === 'boolean' ? src.historyEnabled : DEFAULT_SETTINGS.historyEnabled,
+      theme: THEMES.indexOf(src.theme) >= 0 ? src.theme : DEFAULT_SETTINGS.theme
+    };
+  }
+
+  function normalizeReagent(r) {
+    if (!isPlainObject(r)) return null;
+    var name = typeof r.name === 'string' ? r.name.trim().replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 40) : '';
+    var mass = Units.parseNumber(r.molarMass);
+    if (!name || isNaN(mass) || mass <= 0 || mass > 1e6) return null;
+    var formula = typeof r.formula === 'string' ? r.formula.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 60) : '';
+    return { name: name, formula: formula, molarMass: mass };
+  }
+
+  function normalizeReagents(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    var seen = {};
+    var limit = Math.min(list.length, 1000);
+    for (var i = 0; i < limit && out.length < MAX_CUSTOM; i++) {
+      var r = normalizeReagent(list[i]);
+      if (r && !seen[r.name]) {
+        seen[r.name] = true;
+        out.push(r);
+      }
+    }
+    return out;
+  }
 
   function getHistory(key) {
-    try {
-      var raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : [];
-    } catch (e) {
+    if (HISTORY_KEYS.indexOf(key) < 0) return [];
+    var data = readJSON(key, []);
+    if (!Array.isArray(data)) {
+      report('历史记录格式无效，已忽略');
       return [];
     }
+    return normalizeHistory(data);
   }
 
   function addHistory(key, record) {
-    record.timestamp = Date.now();
+    if (HISTORY_KEYS.indexOf(key) < 0 || !isPlainObject(record)) return false;
+    var rec = sanitizeRecord(record);
+    if (!rec) return false;
+    rec.timestamp = Date.now();
     var list = getHistory(key);
-    list.unshift(record);
+    list.unshift(rec);
     if (list.length > MAX_HISTORY) list = list.slice(0, MAX_HISTORY);
-    localStorage.setItem(key, JSON.stringify(list));
+    return writeJSON(key, list);
   }
 
   function clearHistory(key) {
-    localStorage.removeItem(key);
+    try {
+      if (!hasLocalStorage()) return false;
+      localStorage.removeItem(key);
+      return true;
+    } catch (e) {
+      report('清除历史记录失败（浏览器禁用了本地存储）');
+      return false;
+    }
   }
 
   function clearAllHistory() {
-    ['hist_mole', 'hist_mix', 'hist_buffer'].forEach(function(k) {
-      localStorage.removeItem(k);
-    });
+    var ok = true;
+    HISTORY_KEYS.forEach(function(k) { ok = clearHistory(k) && ok; });
+    return ok;
   }
 
   function getSettings() {
-    try {
-      var raw = localStorage.getItem('app_settings');
-      var saved = raw ? JSON.parse(raw) : {};
-      var out = {};
-      var keys = Object.keys(DEFAULT_SETTINGS);
-      for (var i = 0; i < keys.length; i++) {
-        var k = keys[i];
-        out[k] = (saved[k] !== undefined) ? saved[k] : DEFAULT_SETTINGS[k];
-      }
-      return out;
-    } catch (e) {
-      var out2 = {};
-      var keys2 = Object.keys(DEFAULT_SETTINGS);
-      for (var j = 0; j < keys2.length; j++) {
-        var k2 = keys2[j];
-        out2[k2] = DEFAULT_SETTINGS[k2];
-      }
-      return out2;
-    }
+    return normalizeSettings(readJSON('app_settings', {}));
   }
 
   function saveSettings(settings) {
-    localStorage.setItem('app_settings', JSON.stringify(settings));
+    return writeJSON('app_settings', normalizeSettings(settings));
   }
 
   function resetSettings() {
-    localStorage.removeItem('app_settings');
-  }
-
-  function getCustomReagents() {
     try {
-      var raw = localStorage.getItem('custom_reagents');
-      return raw ? JSON.parse(raw) : [];
+      if (!hasLocalStorage()) return false;
+      localStorage.removeItem('app_settings');
+      return true;
     } catch (e) {
-      return [];
+      report('恢复默认设置失败（浏览器禁用了本地存储）');
+      return false;
     }
   }
 
+  function getCustomReagents() {
+    return normalizeReagents(readJSON('custom_reagents', []));
+  }
+
   function addCustomReagent(reagent) {
+    var r = normalizeReagent(reagent);
+    if (!r) return { ok: false, error: '试剂名称或摩尔质量无效' };
     var list = getCustomReagents();
-    var exists = list.some(function(r) { return r.name === reagent.name; });
-    if (exists) return false;
-    list.push(reagent);
-    localStorage.setItem('custom_reagents', JSON.stringify(list));
-    return true;
+    var exists = list.some(function(x) { return x.name === r.name; });
+    if (exists) return { ok: false, error: '已存在同名试剂' };
+    if (list.length >= MAX_CUSTOM) return { ok: false, error: '自定义试剂数量已达上限' };
+    list.push(r);
+    if (!writeJSON('custom_reagents', list)) {
+      return { ok: false, error: '保存失败：浏览器无法写入本地存储' };
+    }
+    return { ok: true };
   }
 
   function removeCustomReagent(name) {
     var list = getCustomReagents();
-    list = list.filter(function(r) { return r.name !== name; });
-    localStorage.setItem('custom_reagents', JSON.stringify(list));
+    var next = list.filter(function(r) { return r.name !== name; });
+    return writeJSON('custom_reagents', next);
+  }
+
+  function exportData() {
+    var history = {};
+    HISTORY_KEYS.forEach(function(k) { history[k] = getHistory(k); });
+    return {
+      app: 'SoluCalc',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      settings: getSettings(),
+      customReagents: getCustomReagents(),
+      history: history
+    };
+  }
+
+  function importData(raw) {
+    if (!isPlainObject(raw)) return { ok: false, error: '文件内容不是有效的 JSON 对象' };
+    if (raw.app !== 'SoluCalc') return { ok: false, error: '不是本工具导出的数据文件（缺少 app 标记）' };
+    if (raw.version !== 1) return { ok: false, error: '不支持的数据版本，需要 version 1' };
+
+    var settings = normalizeSettings(raw.settings || {});
+    var reagents = normalizeReagents(raw.customReagents || []);
+    var history = {};
+    var srcHistory = isPlainObject(raw.history) ? raw.history : {};
+    HISTORY_KEYS.forEach(function(k) { history[k] = normalizeHistory(srcHistory[k]); });
+
+    var ok = writeJSON('app_settings', settings);
+    ok = writeJSON('custom_reagents', reagents) && ok;
+    HISTORY_KEYS.forEach(function(k) { ok = writeJSON(k, history[k]) && ok; });
+    if (!ok) {
+      return { ok: false, error: '写入本地存储失败（空间不足或被禁用），部分数据可能未导入' };
+    }
+    return {
+      ok: true,
+      settings: settings,
+      counts: {
+        customReagents: reagents.length,
+        mole: history.hist_mole.length,
+        mix: history.hist_mix.length,
+        buffer: history.hist_buffer.length
+      }
+    };
+  }
+
+  function parseImportText(text) {
+    if (typeof text !== 'string' || text.length > 1024 * 1024) {
+      return { ok: false, error: '导入文件过大（上限 1 MB）' };
+    }
+    try {
+      return importData(JSON.parse(text));
+    } catch (e) {
+      return { ok: false, error: 'JSON 解析失败：' + e.message };
+    }
   }
 
   return {
     getHistory: getHistory, addHistory: addHistory, clearHistory: clearHistory, clearAllHistory: clearAllHistory,
-    getSettings: getSettings, saveSettings: saveSettings, resetSettings: resetSettings, DEFAULT_SETTINGS: DEFAULT_SETTINGS,
-    getCustomReagents: getCustomReagents, addCustomReagent: addCustomReagent, removeCustomReagent: removeCustomReagent
+    getSettings: getSettings, saveSettings: saveSettings, resetSettings: resetSettings,
+    DEFAULT_SETTINGS: DEFAULT_SETTINGS, THEMES: THEMES,
+    getCustomReagents: getCustomReagents, addCustomReagent: addCustomReagent, removeCustomReagent: removeCustomReagent,
+    isAvailable: isAvailable, setErrorHandler: setErrorHandler, getLastError: getLastError,
+    exportData: exportData, importData: importData, parseImportText: parseImportText,
+    MAX_HISTORY: MAX_HISTORY, HISTORY_KEYS: HISTORY_KEYS
   };
+})();
+</script>
+
+<script data-test="core">
+/**
+ * 安全 DOM 构建工具
+ *
+ * 规则：凡是来自用户输入、localStorage 或导入文件的内容，一律用
+ * textContent / value 写入，绝不拼进 innerHTML 或 HTML 属性字符串。
+ */
+var Dom = (function() {
+  var HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function clear(node) {
+    if (node) node.textContent = '';
+  }
+
+  function setText(node, text) {
+    if (node) node.textContent = (text === undefined || text === null) ? '' : String(text);
+  }
+
+  function append(node, children) {
+    if (!node) return;
+    (children || []).forEach(function(child) {
+      if (child) node.appendChild(child);
+    });
+  }
+
+  function escapeHtml(value) {
+    return String(value === undefined || value === null ? '' : value)
+      .replace(/[&<>"']/g, function(c) { return HTML_ESCAPES[c]; });
+  }
+
+  return { el: el, clear: clear, setText: setText, append: append, escapeHtml: escapeHtml };
 })();
 </script>
 
@@ -1949,6 +2829,76 @@ var Storage = (function() {
  * UI 组件
  */
 var UI = (function() {
+
+  /**
+   * iOS Safari 弹出软键盘时，position:fixed 元素仍按布局视口定位，
+   * 底部的输入框/按钮会被键盘遮住。用 visualViewport 把遮罩约束到
+   * 当前可见区域；不支持 visualViewport 的浏览器直接跳过。
+   */
+  function fitMaskToViewport(mask) {
+    var vv = (typeof window !== 'undefined') ? window.visualViewport : null;
+    if (!vv || !mask) return function() {};
+    var panel = mask.querySelector ? mask.querySelector('.picker-panel') : null;
+    function apply() {
+      mask.style.top = vv.offsetTop + 'px';
+      mask.style.height = vv.height + 'px';
+      mask.style.bottom = 'auto';
+      if (panel) {
+        var maxH = Math.max(160, Math.min(vv.height - 24, Math.round(vv.height * 0.82)));
+        panel.style.maxHeight = maxH + 'px';
+      }
+    }
+    vv.addEventListener('resize', apply);
+    vv.addEventListener('scroll', apply);
+    apply();
+    return function() {
+      vv.removeEventListener('resize', apply);
+      vv.removeEventListener('scroll', apply);
+      mask.style.top = '';
+      mask.style.height = '';
+      mask.style.bottom = '';
+      if (panel) panel.style.maxHeight = '';
+    };
+  }
+
+  /**
+   * 结果首次出现时，把它滚到悬浮底栏上方，避免校验行/复制按钮被底栏遮住。
+   * 滚动容器是 .page-wrap（不是 window）。
+   */
+  function revealAboveTabBar(el) {
+    if (!el || typeof el.getBoundingClientRect !== 'function') return;
+    if (typeof window === 'undefined' || !window.innerHeight) return;
+    var pageWrap = document.querySelector('.page-wrap');
+    var docEl = document.scrollingElement || document.documentElement;
+    // 本项目在部分浏览器里由 body 滚动、在另一些布局下由 .page-wrap 滚动，
+    // 这里检测真正的滚动容器，避免对不可滚动的元素设置 scrollTop。
+    var scroller = (pageWrap && pageWrap.scrollHeight > pageWrap.clientHeight + 1) ? pageWrap : docEl;
+    var bar = document.querySelector('.tab-bar');
+    var barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+    var vv = window.visualViewport;
+    var visibleBottom = vv ? Math.min(window.innerHeight, vv.offsetTop + vv.height) : window.innerHeight;
+    var er = el.getBoundingClientRect();
+    var viewTop = 0;
+    var viewBottom = visibleBottom;
+    if (scroller !== docEl) {
+      var sr = scroller.getBoundingClientRect();
+      viewTop = sr.top;
+      viewBottom = Math.min(sr.bottom, visibleBottom);
+    }
+    var limit = Math.min(viewBottom, barTop) - 8;
+    var available = limit - viewTop;
+    if (er.top < viewTop) {
+      scroller.scrollTop += er.top - viewTop - 8;
+      return;
+    }
+    if (er.height > available) {
+      scroller.scrollTop += er.top - viewTop - 8;
+      return;
+    }
+    if (er.bottom > limit) {
+      scroller.scrollTop += er.bottom - limit;
+    }
+  }
 
   function showToast(msg, type) {
     type = type || 'none';
@@ -1986,9 +2936,12 @@ var UI = (function() {
     document.getElementById('modal-title').textContent = title;
     document.getElementById('modal-body').textContent = content;
     mask.style.display = 'flex';
+    var unfix = fitMaskToViewport(mask);
+    mask._unfix = unfix;
 
     var cleanup = function() {
       mask.style.display = 'none';
+      unfix();
       document.getElementById('modal-cancel').removeEventListener('click', onCancel);
       document.getElementById('modal-confirm').removeEventListener('click', onOk);
       mask.removeEventListener('click', onMask);
@@ -2007,7 +2960,10 @@ var UI = (function() {
 
   function _createMask(innerHTML) {
     var old = document.getElementById('picker-mask');
-    if (old) old.remove();
+    if (old) {
+      if (typeof old._unfix === 'function') old._unfix();
+      old.remove();
+    }
     var mask = document.createElement('div');
     mask.id = 'picker-mask';
     mask.className = 'picker-mask';
@@ -2027,7 +2983,7 @@ var UI = (function() {
 
     document.getElementById('picker-title').textContent = title;
     var listEl = document.getElementById('picker-list');
-    listEl.innerHTML = '';
+    Dom.clear(listEl);
 
     options.forEach(function(opt) {
       var item = document.createElement('div');
@@ -2036,21 +2992,26 @@ var UI = (function() {
       item.textContent = opt;
       item.addEventListener('click', function() {
         mask.style.display = 'none';
+        unfix();
         if (onSelect) onSelect(opt);
       });
       listEl.appendChild(item);
     });
 
     mask.style.display = 'flex';
+    var unfix = fitMaskToViewport(mask);
+    mask._unfix = unfix;
 
     function onCancel() {
       mask.style.display = 'none';
+      unfix();
       document.getElementById('picker-cancel').removeEventListener('click', onCancel);
       mask.removeEventListener('click', onMask);
     }
     function onMask(e) {
       if (e.target === mask) {
         mask.style.display = 'none';
+        unfix();
         document.getElementById('picker-cancel').removeEventListener('click', onCancel);
         mask.removeEventListener('click', onMask);
       }
@@ -2071,7 +3032,7 @@ var UI = (function() {
 
     document.getElementById('picker-title').textContent = title;
     var listEl = document.getElementById('picker-list');
-    listEl.innerHTML = '';
+    Dom.clear(listEl);
 
     items.forEach(function(item) {
       var div = document.createElement('div');
@@ -2079,30 +3040,39 @@ var UI = (function() {
       var name = typeof nameField === 'function' ? nameField(item) : item[nameField];
       div.className = 'picker-item';
       if (key === currentKey) div.classList.add('active');
-      div.innerHTML = '<div class="pb-name">' + name + '</div>';
+
+      div.appendChild(Dom.el('div', 'pb-name', name));
+
+      var detail = '';
       if (typeof detailField === 'function') {
-        var detail = detailField(item);
-        if (detail) div.innerHTML += '<div class="pb-detail">' + detail + '</div>';
+        detail = detailField(item);
       } else if (detailField && item[detailField]) {
-        div.innerHTML += '<div class="pb-detail">' + item[detailField] + '</div>';
+        detail = item[detailField];
       }
+      if (detail) div.appendChild(Dom.el('div', 'pb-detail', detail));
+
       div.addEventListener('click', function() {
         mask.style.display = 'none';
+        unfix();
         if (onSelect) onSelect(item, key);
       });
       listEl.appendChild(div);
     });
 
     mask.style.display = 'flex';
+    var unfix = fitMaskToViewport(mask);
+    mask._unfix = unfix;
 
     function onCancel() {
       mask.style.display = 'none';
+      unfix();
       document.getElementById('picker-cancel').removeEventListener('click', onCancel);
       mask.removeEventListener('click', onMask);
     }
     function onMask(e) {
       if (e.target === mask) {
         mask.style.display = 'none';
+        unfix();
         document.getElementById('picker-cancel').removeEventListener('click', onCancel);
         mask.removeEventListener('click', onMask);
       }
@@ -2147,7 +3117,9 @@ var UI = (function() {
     showModal: showModal,
     showPicker: showPicker,
     showObjPicker: showObjPicker,
-    copyToClipboard: copyToClipboard
+    copyToClipboard: copyToClipboard,
+    fitMaskToViewport: fitMaskToViewport,
+    revealAboveTabBar: revealAboveTabBar
   };
 })();
 </script>
@@ -2162,12 +3134,12 @@ var MolePage = (function() {
     massValue: '', massUnit: 'g',
     molarMass: '',
     moleValue: '', moleUnit: 'mol',
-    resultText: '', resultValue: '', formula: '', errorMsg: '', hasInteraction: false,
+    resultText: '', resultValue: '', formula: '', errorMsg: '', hintText: '', hasInteraction: false,
 
     selectedCompoundIndex: -1, selectedCompoundName: '选择化合物',
     prepMolarMass: '', prepConc: '', prepConcUnit: 'mol/L',
     prepVol: '', prepVolUnit: 'mL',
-    prepResult: null, prepMassDisplay: '', prepMassUnit: '', prepConcGLDisplay: '', prepError: '',
+    prepResult: null, prepResultShown: false, prepMassDisplay: '', prepMassUnit: '', prepConcGLDisplay: '', prepError: '',
 
     history: [], showHistory: false,
     pickerTarget: ''
@@ -2176,7 +3148,14 @@ var MolePage = (function() {
   function init() {
     var s = Storage.getSettings();
     data.massUnit = s.defaultMassUnit;
-    data.history = Storage.getHistory('hist_mole').map(formatHistoryItem);
+    data.prepVolUnit = (s.defaultVolUnit === 'L') ? 'L' : 'mL';
+    var prepConcUnits = { 'mol/L': 1, 'mmol/L': 1, 'umol/L': 1, 'g/L': 1, '%(w/v)': 1 };
+    data.prepConcUnit = prepConcUnits[s.defaultConcUnit] ? s.defaultConcUnit : 'mol/L';
+    $('mole-mass-unit').textContent = data.massUnit;
+    $('mole-mole-unit').textContent = data.moleUnit;
+    $('prep-conc-unit').textContent = data.prepConcUnit;
+    $('prep-vol-unit').textContent = data.prepVolUnit;
+    data.history = Storage.getHistory('hist_mole').map(formatHistoryItem).filter(Boolean);
     bindEvents();
   }
 
@@ -2244,7 +3223,7 @@ var MolePage = (function() {
     });
     $('mole-mole-unit').addEventListener('click', function() {
       data.pickerTarget = 'moleUnit';
-      UI.showPicker('选择单位', ['mmol', 'mol'], data.moleUnit, function(v) {
+      UI.showPicker('选择单位', ['μmol', 'mmol', 'mol'], data.moleUnit, function(v) {
         data.moleUnit = v;
         $('mole-mole-unit').textContent = v;
         calculate();
@@ -2257,7 +3236,7 @@ var MolePage = (function() {
         $('prep-conc-unit').textContent = v;
         var list = getConcQuickList(v);
         data.prepResult = null;
-        renderQuickChips('prep-conc-quick', list, v + ' ');
+        renderQuickChips('prep-conc-quick', list, ' ' + v);
         doPrepCalc();
       });
     });
@@ -2326,13 +3305,14 @@ var MolePage = (function() {
       App.switchTab(3);
     });
 
-    renderQuickChips('prep-conc-quick', ['0.1', '0.5', '1', '2', '5'], 'mol/L ');
-    renderQuickChips('prep-vol-quick', ['10', '50', '100', '500', '1000'], ' mL');
+    renderQuickChips('prep-conc-quick', getConcQuickList(data.prepConcUnit), ' ' + data.prepConcUnit);
+    renderQuickChips('prep-vol-quick', getVolQuickList(data.prepVolUnit), ' ' + data.prepVolUnit);
   }
 
   function switchMode(mode) {
     data.calcMode = mode;
     data.prepResult = null;
+    data.prepResultShown = false;
     data.prepError = '';
     $$('.mole-mode-tab').forEach(function(el) {
       el.classList.toggle('active', el.getAttribute('data-mode') === mode);
@@ -2347,9 +3327,9 @@ var MolePage = (function() {
       molarMass: data.molarMass,
       moleValue: data.moleValue, moleUnit: data.moleUnit
     });
-    var hasMass = data.massValue !== '' && !isNaN(parseFloat(data.massValue));
-    var hasMolar = data.molarMass !== '' && !isNaN(parseFloat(data.molarMass));
-    var hasMole = data.moleValue !== '' && !isNaN(parseFloat(data.moleValue));
+    var hasMass = data.massValue !== '' && !isNaN(Units.parseNumber(data.massValue));
+    var hasMolar = data.molarMass !== '' && !isNaN(Units.parseNumber(data.molarMass));
+    var hasMole = data.moleValue !== '' && !isNaN(Units.parseNumber(data.moleValue));
 
     data.resultText = '';
     data.resultValue = '';
@@ -2364,9 +3344,12 @@ var MolePage = (function() {
       data.resultValue = result.massDisplay;
     }
     data.formula = result.formula;
+    data.hintText = (hasMass && hasMolar && hasMole)
+      ? '三项均已填写；请留空一项以计算第三项'
+      : '';
 
-    if (result.moleDisplay === '——') {
-      data.errorMsg = '输入无效，请检查数值';
+    if (result.error) {
+      data.errorMsg = result.error;
       data.resultText = '';
       data.resultValue = '';
     } else {
@@ -2385,11 +3368,13 @@ var MolePage = (function() {
       valEl.textContent = data.resultText;
       valEl.className = 'result-value';
       area.querySelector('.result-formula').textContent = data.formula;
-    } else if (data.hasInteraction) {
+    } else if (data.hasInteraction && !data.errorMsg) {
       area.style.display = 'block';
       area.querySelector('.result-value').textContent = '等待输入';
       area.querySelector('.result-value').className = 'result-value muted-text';
-      area.querySelector('.result-formula').textContent = '输入任意两项，自动计算第三项';
+      area.querySelector('.result-formula').textContent = data.hintText || '输入任意两项，自动计算第三项';
+    } else if (data.errorMsg) {
+      area.style.display = 'none';
     } else {
       area.style.display = 'none';
     }
@@ -2398,12 +3383,13 @@ var MolePage = (function() {
   }
 
   function doPrepCalc() {
-    var mm = parseFloat(data.prepMolarMass);
-    var cv = parseFloat(data.prepConc);
-    var vv = parseFloat(data.prepVol);
-    if (!mm || !cv || !vv) {
+    var mm = Units.parseNumber(data.prepMolarMass);
+    var cv = Units.parseNumber(data.prepConc);
+    var vv = Units.parseNumber(data.prepVol);
+    if (isNaN(mm) || isNaN(cv) || isNaN(vv)) {
       $('prep-result-area').style.display = 'none';
       $('prep-error').style.display = 'none';
+      data.prepResultShown = false;
       return;
     }
     var result = PrepareCalc.prepareSolution({
@@ -2413,11 +3399,14 @@ var MolePage = (function() {
     });
     if (result.error) {
       data.prepResult = null;
+      data.prepResultShown = false;
       $('prep-result-area').style.display = 'none';
       $('prep-error').textContent = result.error;
       $('prep-error').style.display = 'block';
       return;
     }
+    var wasShown = data.prepResultShown;
+    data.prepResultShown = true;
     data.prepResult = result;
     data.prepMassDisplay = result.massDisplay;
     data.prepMassUnit = result.massUnit;
@@ -2433,6 +3422,10 @@ var MolePage = (function() {
     $('prep-conc-gl-val').textContent = concGLDisplay;
     $('prep-instructions').textContent = result.instructions;
 
+    if (!wasShown) {
+      setTimeout(function() { UI.revealAboveTabBar($('prep-result-area')); }, 0);
+    }
+
     savePrepHistory(result);
   }
 
@@ -2441,10 +3434,10 @@ var MolePage = (function() {
     if (!s.historyEnabled) return;
     var record = {
       type: 'mole',
-      massValue: parseFloat(data.massValue) || null,
+      massValue: Units.parseNumber(data.massValue) || null,
       massUnit: data.massUnit,
-      molarMass: parseFloat(data.molarMass) || null,
-      moleValue: parseFloat(data.moleValue) || null,
+      molarMass: Units.parseNumber(data.molarMass) || null,
+      moleValue: Units.parseNumber(data.moleValue) || null,
       moleUnit: data.moleUnit
     };
     var hist = Storage.getHistory('hist_mole');
@@ -2454,7 +3447,7 @@ var MolePage = (function() {
           last.molarMass === record.molarMass && last.moleValue === record.moleValue) return;
     }
     Storage.addHistory('hist_mole', record);
-    data.history = Storage.getHistory('hist_mole').map(formatHistoryItem);
+    data.history = Storage.getHistory('hist_mole').map(formatHistoryItem).filter(Boolean);
     renderHistory();
   }
 
@@ -2476,47 +3469,55 @@ var MolePage = (function() {
           last.concValue === record.concValue && last.volValue === record.volValue) return;
     }
     Storage.addHistory('hist_mole', record);
-    data.history = Storage.getHistory('hist_mole').map(formatHistoryItem);
+    data.history = Storage.getHistory('hist_mole').map(formatHistoryItem).filter(Boolean);
     renderHistory();
   }
 
   function formatHistoryItem(r) {
-    r.summary = (r.type === 'prep')
-      ? r.compound + ' | ' + r.concValue + r.concUnit + ' x ' + r.volValue + r.volUnit + ' -> ' + r.massDisplay + r.massUnit
-      : ['质量' + (r.massValue !== null ? r.massValue + r.massUnit : '?'),
-         'M=' + (r.molarMass !== null ? r.molarMass : '?'),
-         '摩尔数' + (r.moleValue !== null ? r.moleValue + r.moleUnit : '?')].join(', ');
+    if (!r || typeof r !== 'object') return null;
+    var safe = function(v) { return (v === null || v === undefined) ? '?' : String(v); };
+    if (r.type === 'prep') {
+      r.summary = safe(r.compound) + ' | ' + safe(r.concValue) + safe(r.concUnit) +
+        ' x ' + safe(r.volValue) + safe(r.volUnit) + ' -> ' + safe(r.massDisplay) + safe(r.massUnit);
+    } else {
+      r.summary = ['质量' + (r.massValue !== null && r.massValue !== undefined ? safe(r.massValue) + safe(r.massUnit) : '?'),
+        'M=' + (r.molarMass !== null && r.molarMass !== undefined ? safe(r.molarMass) : '?'),
+        '摩尔数' + (r.moleValue !== null && r.moleValue !== undefined ? safe(r.moleValue) + safe(r.moleUnit) : '?')].join(', ');
+    }
     return r;
   }
 
   function fillFromHistory(idx) {
     var r = data.history[idx];
+    if (!r) return;
     if (r.type === 'prep') {
       switchMode('B');
-      data.selectedCompoundName = r.compound;
+      data.selectedCompoundName = (typeof r.compound === 'string' && r.compound) ? r.compound : '历史记录';
       data.selectedCompoundIndex = -1;
-      data.prepMolarMass = String(r.molarMass);
-      data.prepConc = String(r.concValue);
-      data.prepConcUnit = r.concUnit;
-      data.prepVol = String(r.volValue);
-      data.prepVolUnit = r.volUnit;
+      data.prepMolarMass = (r.molarMass !== null && r.molarMass !== undefined) ? String(r.molarMass) : '';
+      data.prepConc = (r.concValue !== null && r.concValue !== undefined) ? String(r.concValue) : '';
+      data.prepConcUnit = pickUnit(r.concUnit, PrepareCalc.CONC_TO_GL, 'mol/L');
+      data.prepVol = (r.volValue !== null && r.volValue !== undefined) ? String(r.volValue) : '';
+      data.prepVolUnit = pickUnit(r.volUnit, PrepareCalc.VOL_TO_L, 'mL');
       data.prepResult = null;
-      $('compound-sel-text').textContent = r.compound;
-      $('prep-molar-mass-display').textContent = r.molarMass;
+      $('compound-sel-text').textContent = data.selectedCompoundName;
+      $('prep-molar-mass-display').textContent = data.prepMolarMass;
       setInput('prep-conc', data.prepConc);
       setInput('prep-vol', data.prepVol);
-      $('prep-conc-unit').textContent = r.concUnit;
-      $('prep-vol-unit').textContent = r.volUnit;
+      $('prep-conc-unit').textContent = data.prepConcUnit;
+      $('prep-vol-unit').textContent = data.prepVolUnit;
+      renderQuickChips('prep-conc-quick', getConcQuickList(data.prepConcUnit), ' ' + data.prepConcUnit);
+      renderQuickChips('prep-vol-quick', getVolQuickList(data.prepVolUnit), ' ' + data.prepVolUnit);
       updateQuickChips('prep-conc-quick', data.prepConc);
       updateQuickChips('prep-vol-quick', data.prepVol);
       doPrepCalc();
     } else {
       switchMode('A');
-      data.massValue = r.massValue !== null ? String(r.massValue) : '';
-      data.massUnit = r.massUnit || 'g';
-      data.molarMass = r.molarMass !== null ? String(r.molarMass) : '';
-      data.moleValue = r.moleValue !== null ? String(r.moleValue) : '';
-      data.moleUnit = r.moleUnit || 'mol';
+      data.massValue = (r.massValue !== null && r.massValue !== undefined) ? String(r.massValue) : '';
+      data.massUnit = pickUnit(r.massUnit, Units.MASS_TO_GRAM, 'g');
+      data.molarMass = (r.molarMass !== null && r.molarMass !== undefined) ? String(r.molarMass) : '';
+      data.moleValue = (r.moleValue !== null && r.moleValue !== undefined) ? String(r.moleValue) : '';
+      data.moleUnit = pickUnit(r.moleUnit, Units.MOLE_TO_MOL, 'mol');
       data.hasInteraction = true;
       setInput('mole-mass', data.massValue);
       setInput('mole-molarMass', data.molarMass);
@@ -2534,14 +3535,16 @@ var MolePage = (function() {
     toggleEl.textContent = data.showHistory ? '收起' : '展开';
     if (data.showHistory) {
       listEl.style.display = 'block';
+      Dom.clear(listEl);
       if (data.history.length === 0) {
         emptyEl.style.display = 'block';
-        listEl.innerHTML = '';
       } else {
         emptyEl.style.display = 'none';
-        listEl.innerHTML = data.history.map(function(r, i) {
-          return '<div class="history-item" data-index="' + i + '">' + r.summary + '</div>';
-        }).join('');
+        data.history.forEach(function(r, i) {
+          var item = Dom.el('div', 'history-item', r.summary);
+          item.setAttribute('data-index', String(i));
+          listEl.appendChild(item);
+        });
       }
     } else {
       listEl.style.display = 'none';
@@ -2553,6 +3556,7 @@ var MolePage = (function() {
     var map = {
       'mol/L': ['0.1', '0.5', '1', '2', '5'],
       'mmol/L': ['1', '10', '50', '100', '500'],
+      'umol/L': ['10', '50', '100', '500', '1000'],
       'g/L': ['1', '5', '10', '50', '100'],
       '%(w/v)': ['0.1', '0.5', '1', '5', '10']
     };
@@ -2568,9 +3572,12 @@ var MolePage = (function() {
   function renderQuickChips(containerId, values, suffix) {
     var el = $(containerId);
     var activeVal = containerId === 'prep-vol-quick' ? data.prepVol : data.prepConc;
-    el.innerHTML = values.map(function(v) {
-      return '<span class="quick-chip ' + (String(activeVal) === v ? 'active' : '') + '" data-value="' + v + '">' + v + (suffix || '') + '</span>';
-    }).join('');
+    Dom.clear(el);
+    values.forEach(function(v) {
+      var chip = Dom.el('span', 'quick-chip' + (String(activeVal) === v ? ' active' : ''), v + (suffix || ''));
+      chip.setAttribute('data-value', String(v));
+      el.appendChild(chip);
+    });
   }
 
   function updateQuickChips(containerId, activeValue) {
@@ -2582,32 +3589,54 @@ var MolePage = (function() {
 
   function showManualMassModal() {
     var oldMask = document.getElementById('picker-mask');
-    if (oldMask) { oldMask.remove(); }
+    if (oldMask) {
+      if (typeof oldMask._unfix === 'function') oldMask._unfix();
+      oldMask.remove();
+    }
     var mask = document.createElement('div');
     mask.id = 'picker-mask';
     mask.className = 'picker-mask';
+
+    var panel = Dom.el('div', 'picker-panel');
+    panel.appendChild(Dom.el('div', 'picker-title', '手动输入摩尔质量'));
+
+    var inputRow = Dom.el('div', 'pka-input-row');
+    var input = document.createElement('input');
+    input.type = 'number';
+    input.id = 'manual-mass-input';
+    input.placeholder = '输入摩尔质量 (g/mol)';
+    input.setAttribute('inputmode', 'decimal');
+    input.value = data.prepMolarMass || '';
+    inputRow.appendChild(input);
+    panel.appendChild(inputRow);
+
+    var btnRow = Dom.el('div', 'pka-btn-row');
+    var cancelBtn = Dom.el('button', 'btn btn-outline', '取消');
+    cancelBtn.id = 'manual-mass-cancel';
+    var confirmBtn = Dom.el('button', 'btn btn-primary', '确定');
+    confirmBtn.id = 'manual-mass-confirm';
+    btnRow.appendChild(cancelBtn);
+    btnRow.appendChild(confirmBtn);
+    panel.appendChild(btnRow);
+    mask.appendChild(panel);
     document.body.appendChild(mask);
-    mask.innerHTML =
-      '<div class="picker-panel">' +
-        '<div class="picker-title">手动输入摩尔质量</div>' +
-        '<div class="pka-input-row">' +
-          '<input type="number" id="manual-mass-input" placeholder="输入摩尔质量 (g/mol)" value="' + (data.prepMolarMass || '') + '"/>' +
-        '</div>' +
-        '<div class="pka-btn-row">' +
-          '<button class="btn btn-outline" id="manual-mass-cancel">取消</button>' +
-          '<button class="btn btn-primary" id="manual-mass-confirm">确定</button>' +
-        '</div>' +
-      '</div>';
     mask.style.display = 'flex';
+    var unfix = UI.fitMaskToViewport(mask);
+    mask._unfix = unfix;
+    setTimeout(function() {
+      input.focus();
+      if (input.scrollIntoView) input.scrollIntoView({ block: 'center' });
+    }, 250);
 
     function close() {
       mask.style.display = 'none';
+      unfix();
       document.getElementById('manual-mass-cancel').removeEventListener('click', close);
       document.getElementById('manual-mass-confirm').removeEventListener('click', onConfirm);
     }
     function onConfirm() {
-      var v = parseFloat(document.getElementById('manual-mass-input').value);
-      if (isNaN(v) || v <= 0) {
+      var v = Units.parseNumber(document.getElementById('manual-mass-input').value);
+      if (isNaN(v) || v <= 0 || v > 1e6) {
         UI.showToast('请输入有效摩尔质量');
         return;
       }
@@ -2622,6 +3651,10 @@ var MolePage = (function() {
     }
     document.getElementById('manual-mass-cancel').addEventListener('click', close);
     document.getElementById('manual-mass-confirm').addEventListener('click', onConfirm);
+  }
+
+  function pickUnit(value, allowedMap, fallback) {
+    return (typeof value === 'string' && allowedMap[value] !== undefined) ? value : fallback;
   }
 
   function $(id) { return document.getElementById(id); }
@@ -2641,11 +3674,13 @@ var MolePage = (function() {
  */
 var MixPage = (function() {
   var data = {
-    c1: '', unit1: '%',
-    c2: '', unit2: '%',
-    c3: '', unit3: '%',
+    c1: '', unit1: '%(w/v)',
+    c2: '', unit2: '%(w/v)',
+    c3: '', unit3: '%(w/v)',
     v3: '', volUnit: 'mL',
     v1Display: '', v2Display: '',
+    verification: null, displayVerification: null,
+    resultShown: false,
     error: '', warning: '',
     history: [], showHistory: false,
     pickerTarget: ''
@@ -2657,7 +3692,11 @@ var MixPage = (function() {
     data.unit2 = s.defaultConcUnit;
     data.unit3 = s.defaultConcUnit;
     data.volUnit = s.defaultVolUnit;
-    data.history = Storage.getHistory('hist_mix').map(function(r) { r.summary = formatMixHistory(r); return r; });
+    $('mix-unit1').textContent = data.unit1;
+    $('mix-unit2').textContent = data.unit2;
+    $('mix-unit3').textContent = data.unit3;
+    $('mix-vol-unit').textContent = data.volUnit;
+    data.history = Storage.getHistory('hist_mix').map(function(r) { r.summary = formatMixHistory(r); return r; }).filter(function(r) { return r && r.summary; });
     bindEvents();
   }
 
@@ -2686,7 +3725,7 @@ var MixPage = (function() {
     unitBtns.forEach(function(pair) {
       document.getElementById(pair[0]).addEventListener('click', function() {
         data.pickerTarget = pair[1];
-        UI.showPicker('选择单位', ['%', 'mol/L', 'g/L', 'ppm'], data[pair[1]], function(v) {
+        UI.showPicker('选择单位', ['%(w/v)', 'mol/L', 'g/L', 'ppm'], data[pair[1]], function(v) {
           data[data.pickerTarget] = v;
           document.getElementById(pair[0]).textContent = v;
           mixCalc();
@@ -2733,7 +3772,10 @@ var MixPage = (function() {
   }
 
   function mixCalc() {
-    var result = Calc.mixCalculate(data.c1, data.unit1, data.c2, data.unit2, data.c3, data.unit3, data.v3, data.volUnit);
+    var dp = Storage.getSettings().decimalPlaces;
+    var result = Calc.mixCalculate(data.c1, data.unit1, data.c2, data.unit2, data.c3, data.unit3, data.v3, data.volUnit, dp);
+    data.verification = null;
+    data.displayVerification = null;
     if (result.error) {
       data.error = result.error;
       data.warning = '';
@@ -2742,12 +3784,20 @@ var MixPage = (function() {
     } else {
       data.error = '';
       data.warning = result.warning || '';
-      var dp = Storage.getSettings().decimalPlaces;
+      data.verification = result.verification;
+      data.displayVerification = result.displayVerification;
       data.v1Display = parseFloat(result.V1).toFixed(dp) + ' ' + data.volUnit;
       data.v2Display = parseFloat(result.V2).toFixed(dp) + ' ' + data.volUnit;
       saveHistory(result);
     }
     renderResult();
+  }
+
+  function formatRelError(e) {
+    if (!isFinite(e)) return '—';
+    if (e === 0) return '0';
+    if (e < 1e-6) return e.toExponential(1);
+    return (e * 100).toFixed(3) + '%';
   }
 
   function renderResult() {
@@ -2757,32 +3807,76 @@ var MixPage = (function() {
     $('mix-warning').style.display = data.warning ? 'block' : 'none';
 
     var area = $('mix-result-area');
+    var verifyEl = $('mix-verify');
+    var noteEl = $('mix-verify-note');
     if (data.v1Display && data.v2Display) {
+      var wasShown = data.resultShown;
       area.style.display = 'block';
+      data.resultShown = true;
       $('mix-v1-val').textContent = data.v1Display;
       $('mix-v2-val').textContent = data.v2Display;
-      var c1v1 = parseFloat(data.c1) * parseFloat(data.v1Display);
-      var c2v2 = parseFloat(data.c2) * parseFloat(data.v2Display);
-      if (!isNaN(c1v1) && !isNaN(c2v2)) {
-        $('mix-verify').textContent = data.c1 + data.unit1 + ' x ' + data.v1Display + ' + ' + data.c2 + data.unit2 + ' x ' + data.v2Display + ' = ' + data.c3 + data.unit3 + ' x ' + data.v3 + data.volUnit + ' ✓';
+
+      var v = data.verification;
+      var dv = data.displayVerification;
+      var equation = data.c1 + data.unit1 + ' × ' + data.v1Display + ' + ' +
+        data.c2 + data.unit2 + ' × ' + data.v2Display + ' = ' +
+        data.c3 + data.unit3 + ' × ' + data.v3 + ' ' + data.volUnit;
+
+      if (!v) {
+        verifyEl.textContent = equation;
+        verifyEl.className = 'result-formula';
+        noteEl.textContent = '未执行物料衡算校验。';
+        noteEl.className = 'density-note warn';
+        return;
+      }
+
+      if (v.passed) {
+        verifyEl.className = 'result-formula verify-pass';
+        verifyEl.textContent = '✓ 物料衡算通过 · ' + equation + '（相对误差 ' + formatRelError(v.relError) + '）';
+      } else {
+        verifyEl.className = 'result-formula verify-fail';
+        verifyEl.textContent = '✗ 物料衡算未通过 · ' + equation + '（相对误差 ' + formatRelError(v.relError) + '）';
+      }
+
+      var notes = [];
+      if (!v.passed) {
+        notes.push('两侧物质的量不一致，请检查输入与容差设置。');
+      } else if (dv && !dv.passed) {
+        notes.push('按当前小数位数显示后取液，相对误差约 ' + formatRelError(dv.relError) +
+          '，超过 ' + (dv.tolerance * 100).toFixed(1) + '% 容差；建议提高小数位数或按未舍入体积量取。');
+      } else if (dv) {
+        notes.push('按显示体积取液的相对误差约 ' + formatRelError(dv.relError) + '。');
+      }
+      noteEl.textContent = notes.join(' ');
+      noteEl.className = 'density-note' + ((!v.passed || (dv && !dv.passed)) ? ' warn' : '');
+      if (!wasShown) {
+        setTimeout(function() {
+          UI.revealAboveTabBar(area);
+          if (data.warning) UI.revealAboveTabBar($('mix-warning'));
+        }, 0);
       }
     } else {
       area.style.display = 'none';
+      data.resultShown = false;
+      verifyEl.textContent = '';
+      noteEl.textContent = '';
     }
   }
 
   function formatMixHistory(r) {
-    return r.c1 + r.unit1 + ' + ' + r.c2 + r.unit2 + ' -> ' + r.c3 + r.unit3 + ', V=' + r.v3 + r.volUnit;
+    if (!r || typeof r !== 'object') return null;
+    var s = function(v) { return (v === null || v === undefined) ? '?' : String(v); };
+    return s(r.c1) + s(r.unit1) + ' + ' + s(r.c2) + s(r.unit2) + ' → ' + s(r.c3) + s(r.unit3) + ', V=' + s(r.v3) + s(r.volUnit);
   }
 
   function saveHistory(result) {
     var s = Storage.getSettings();
     if (!s.historyEnabled) return;
     var record = {
-      c1: parseFloat(data.c1), unit1: data.unit1,
-      c2: parseFloat(data.c2), unit2: data.unit2,
-      c3: parseFloat(data.c3), unit3: data.unit3,
-      v3: parseFloat(data.v3), volUnit: data.volUnit
+      c1: Units.parseNumber(data.c1), unit1: data.unit1,
+      c2: Units.parseNumber(data.c2), unit2: data.unit2,
+      c3: Units.parseNumber(data.c3), unit3: data.unit3,
+      v3: Units.parseNumber(data.v3), volUnit: data.volUnit
     };
     var hist = Storage.getHistory('hist_mix');
     if (hist.length > 0) {
@@ -2790,7 +3884,7 @@ var MixPage = (function() {
       if (last.c1 === record.c1 && last.c2 === record.c2 && last.c3 === record.c3 && last.v3 === record.v3) return;
     }
     Storage.addHistory('hist_mix', record);
-    data.history = Storage.getHistory('hist_mix').map(function(r) { r.summary = formatMixHistory(r); return r; });
+    data.history = Storage.getHistory('hist_mix').map(function(r) { r.summary = formatMixHistory(r); return r; }).filter(function(r) { return r && r.summary; });
     renderHistory();
   }
 
@@ -2801,14 +3895,16 @@ var MixPage = (function() {
     toggleEl.textContent = data.showHistory ? '收起' : '展开';
     if (data.showHistory) {
       listEl.style.display = 'block';
+      Dom.clear(listEl);
       if (data.history.length === 0) {
         emptyEl.style.display = 'block';
-        listEl.innerHTML = '';
       } else {
         emptyEl.style.display = 'none';
-        listEl.innerHTML = data.history.map(function(r, i) {
-          return '<div class="history-item" data-index="' + i + '">' + r.summary + '</div>';
-        }).join('');
+        data.history.forEach(function(r, i) {
+          var item = Dom.el('div', 'history-item', r.summary);
+          item.setAttribute('data-index', String(i));
+          listEl.appendChild(item);
+        });
       }
     } else {
       listEl.style.display = 'none';
@@ -2818,10 +3914,18 @@ var MixPage = (function() {
 
   function fillFromHistory(idx) {
     var r = data.history[idx];
-    data.c1 = String(r.c1); data.unit1 = r.unit1;
-    data.c2 = String(r.c2); data.unit2 = r.unit2;
-    data.c3 = String(r.c3); data.unit3 = r.unit3;
-    data.v3 = String(r.v3); data.volUnit = r.volUnit;
+    if (!r) return;
+    var concUnits = { '%(w/v)': 1, '%': 1, 'mol/L': 1, 'g/L': 1, 'ppm': 1 };
+    var volUnits = { mL: 1, L: 1 };
+    var s = function(v) { return (v === null || v === undefined) ? '' : String(v); };
+    var pick = function(v, allowed, fallback) {
+      return (typeof v === 'string' && allowed[v]) ? v : fallback;
+    };
+    var legacy = function(u) { return u === '%' ? '%(w/v)' : u; };
+    data.c1 = s(r.c1); data.unit1 = pick(legacy(r.unit1), concUnits, '%(w/v)');
+    data.c2 = s(r.c2); data.unit2 = pick(legacy(r.unit2), concUnits, '%(w/v)');
+    data.c3 = s(r.c3); data.unit3 = pick(legacy(r.unit3), concUnits, '%(w/v)');
+    data.v3 = s(r.v3); data.volUnit = pick(r.volUnit, volUnits, 'mL');
     setInput('mix-c1', data.c1);
     setInput('mix-c2', data.c2);
     setInput('mix-c3', data.c3);
@@ -2849,6 +3953,7 @@ var BufferPage = (function() {
     calcMode: 'B',
     presetBuffers: BufferCalc.PRESET_BUFFERS,
     selectedBufferIndex: -1, selectedBufferName: '自定义缓冲对',
+    currentPreset: null,
     pKa: '', bufferRange: '',
     haConc: '', aConc: '', modeAResult: '', modeAError: '',
     startModes: BufferCalc.START_MODES,
@@ -2857,16 +3962,17 @@ var BufferPage = (function() {
     bufferVol: '', volUnit: 'mL',
     targetPh: '',
     regulatorConc: '1', regulatorUnit: 'M',
-    regulatorDensity: '',
+    regulatorDensity: '', densityManual: false, densityInfo: null, densityMessage: '',
     regulatorChemical: 'HCl', regulatorChemicalName: '盐酸',
-    regulatorHint: '', commonHint: '', convertedMolarity: '',
-    result: {}, regulatorVolDisplay: '', deltaMmolDisplay: '', regulatorVolUnit: 'mL',
+    regulatorHint: '', commonHint: '', convertedMolarity: '', convertedApprox: false,
+    result: {}, approximate: false, resultShown: false, regulatorVolDisplay: '', deltaMmolDisplay: '', regulatorVolUnit: 'mL',
     error: '', warning: ''
   };
 
   function init() {
     var s = Storage.getSettings();
     data.volUnit = s.defaultVolUnit;
+    $('buffer-vol-unit').textContent = data.volUnit;
     bindEvents();
     renderStartModes();
     renderRegulatorQuickChips();
@@ -2883,17 +3989,25 @@ var BufferPage = (function() {
       UI.showObjPicker('选择缓冲对', data.presetBuffers, data.selectedBufferIndex,
         function(item, idx) { return String(data.presetBuffers.indexOf(item)); },
         function(item) { return item.name; },
-        'range',
+        function(item) {
+          var detail = item.range ? '缓冲范围 pH ' + item.range : '';
+          if (item.pair) detail += (detail ? ' · ' : '') + item.pair;
+          if (item.modeB === false) detail += ' · 不支持定量加液';
+          return detail;
+        },
         function(item) {
           data.selectedBufferIndex = data.presetBuffers.indexOf(item);
           data.selectedBufferName = item.name;
+          data.currentPreset = item;
           data.pKa = String(item.pKa);
           data.bufferRange = '缓冲范围: pH ' + item.range;
           data.startMode = item.defaultStart || 'equimolar';
+          data.densityManual = false;
           $('buffer-sel-text').textContent = item.name;
           $('buffer-pka-val').textContent = item.pKa;
           $('buffer-range-hint').textContent = data.bufferRange;
           renderStartModes();
+          renderSupportNote();
           updateRegulatorRecommendation();
           doModeBCalc();
         }
@@ -2909,6 +4023,7 @@ var BufferPage = (function() {
       if (!chip) return;
       data.startMode = chip.getAttribute('data-mode');
       renderStartModes();
+      renderStartHint();
       updateRegulatorRecommendation();
       doModeBCalc();
     });
@@ -2923,19 +4038,31 @@ var BufferPage = (function() {
           'buffer-density': 'regulatorDensity'
         }[id];
         data[field] = this.value;
-        if (id === 'buffer-density') updateConvertedMolarity();
+        if (id === 'buffer-density') {
+          data.densityManual = this.value.trim() !== '';
+          data.densityInfo = null;
+          if (data.densityManual) {
+            data.densityMessage = '使用手动输入的密度；结果按该值换算，请确认来源与温度。';
+            updateDensityNote();
+            updateConvertedMolarity();
+          } else {
+            updateDensityFromChemical();
+          }
+        }
+        if (id === 'buffer-regulatorConc' && data.regulatorUnit === '%') {
+          updateDensityFromChemical();
+        }
         if (id === 'buffer-targetPh') updateRegulatorRecommendation();
         doModeBCalc();
       });
     });
 
     $('buffer-conc-unit').addEventListener('click', function() {
+      var v = Units.parseNumber(data.totalConc);
       if (data.totalConcUnit === 'mM') {
-        var v = parseFloat(data.totalConc);
         if (!isNaN(v)) data.totalConc = String(v / 1000);
         data.totalConcUnit = 'M';
       } else {
-        var v = parseFloat(data.totalConc);
         if (!isNaN(v)) data.totalConc = String(v * 1000);
         data.totalConcUnit = 'mM';
       }
@@ -2956,13 +4083,17 @@ var BufferPage = (function() {
       if (data.regulatorUnit === 'M') {
         data.regulatorUnit = '%';
         data.regulatorConc = '';
+        data.densityManual = false;
         $('buffer-regulator-unit').textContent = '%';
-        $('buffer-density-row').style.display = 'flex';
+        $('buffer-density-row').style.display = 'block';
         $('buffer-converted-row').style.display = 'block';
         updateDensityFromChemical();
       } else {
         data.regulatorUnit = 'M';
         data.regulatorConc = '1';
+        data.densityManual = false;
+        data.densityInfo = null;
+        data.densityMessage = '';
         $('buffer-regulator-unit').textContent = 'mol/L';
         $('buffer-density-row').style.display = 'none';
         $('buffer-converted-row').style.display = 'none';
@@ -2975,6 +4106,7 @@ var BufferPage = (function() {
     $('buffer-switch-regulator').addEventListener('click', function() {
       var direction = getExpectedRegulatorType();
       var chems = Object.keys(BufferCalc.REGULATOR_DB).filter(function(k) {
+        if (!BufferCalc.isRegulatorUsable(k)) return false;
         return !direction || BufferCalc.REGULATOR_TYPES[k] === direction;
       });
       var items = chems.map(function(k) {
@@ -2983,11 +4115,12 @@ var BufferPage = (function() {
       UI.showObjPicker(direction ? (direction === 'base' ? '选择碱性调节剂' : '选择酸性调节剂') : '选择调节剂', items, data.regulatorChemical,
         function(item) { return item.key; },
         function(item) { return item.name; },
-        null,
+        function(item) { return '强' + (BufferCalc.REGULATOR_TYPES[item.key] === 'base' ? '碱' : '酸') + '，可用于定量加液'; },
         function(item) {
           data.regulatorChemical = item.key;
           data.regulatorChemicalName = item.name;
           data.regulatorHint = '';
+          data.densityManual = false;
           updateDensityFromChemical();
           renderRegulatorQuickChips();
           doModeBCalc();
@@ -3017,14 +4150,18 @@ var BufferPage = (function() {
     $('buffer-aConc').addEventListener('input', function() { data.aConc = this.value; doModeACalc(); });
 
     $('buffer-copy').addEventListener('click', function() {
-      if (data.result.regulatorVol !== undefined) {
-        var text = '目标 pH: ' + data.result.targetPh + '\n' +
-          '起始状态: ' + data.result.startLabel + '\n' +
-          '调节剂: ' + data.regulatorChemicalName + ' ' + data.regulatorVolDisplay + ' ' + data.regulatorVolUnit + '\n' +
-          '摩尔量: ' + data.deltaMmolDisplay + ' mmol\n' +
-          data.result.formula;
-        UI.copyToClipboard(text);
-      }
+      if (data.result.regulatorVol === undefined) return;
+      var text = '目标 pH: ' + data.result.targetPh + '\n' +
+        '最终定容体积: ' + data.bufferVol + ' ' + data.volUnit + '\n' +
+        '起始状态: ' + data.result.startLabel + '\n' +
+        '调节剂: ' + data.regulatorChemicalName + ' ' + (data.approximate ? '≈' : '') +
+        data.regulatorVolDisplay + ' ' + data.regulatorVolUnit + '\n' +
+        '摩尔量: ' + data.deltaMmolDisplay + ' mmol\n' +
+        data.result.formula;
+      if (data.warning) text += '\n注意: ' + data.warning;
+      if (data.regulatorUnit === '%' && data.densityMessage) text += '\n密度: ' + data.densityMessage;
+      text += '\n（单质子 Henderson–Hasselbalch 近似，请用 pH 计实测确认）';
+      UI.copyToClipboard(text);
     });
   }
 
@@ -3039,12 +4176,45 @@ var BufferPage = (function() {
 
   function renderStartModes() {
     var el = $('buffer-start-modes');
-    el.innerHTML = data.startModes.map(function(m) {
-      return '<div class="radio-chip ' + (data.startMode === m.key ? 'active' : '') + '" data-mode="' + m.key + '">' +
-        '<span class="radio-chip-label">' + m.label + '</span>' +
-        '<span class="radio-chip-desc">' + m.desc + '</span>' +
-      '</div>';
-    }).join('');
+    Dom.clear(el);
+    data.startModes.forEach(function(m) {
+      var chip = Dom.el('div', 'radio-chip' + (data.startMode === m.key ? ' active' : ''));
+      chip.setAttribute('data-mode', m.key);
+      chip.appendChild(Dom.el('span', 'radio-chip-label', m.label));
+      chip.appendChild(Dom.el('span', 'radio-chip-desc', m.desc));
+      el.appendChild(chip);
+    });
+    renderStartHint();
+  }
+
+  function renderStartHint() {
+    var el = $('buffer-start-hint');
+    var preset = data.currentPreset;
+    var specific = BufferCalc.getStartSpecies(preset, data.startMode);
+    if (specific) {
+      el.textContent = '本缓冲对在此起始状态下指：' + specific;
+    } else if (preset && preset.modeB === false) {
+      el.textContent = '该缓冲对不提供加液体积；可切到模式 A 用浓度比求 pH。';
+    } else {
+      el.textContent = '自定义 pKa 时，请自行确认“纯酸/纯碱”对应的具体共轭酸碱形式。';
+    }
+  }
+
+  function renderSupportNote() {
+    var el = $('buffer-support-note');
+    var support = BufferCalc.getPresetSupport(data.currentPreset);
+    var lines = [];
+    if (!support.modeB) {
+      lines.push('⚠ ' + (support.reason || '该缓冲对不支持定量加液。'));
+      el.className = 'support-note blocked';
+      el.style.display = 'block';
+    } else {
+      if (support.pair) lines.push('当前模型共轭对：' + support.pair + '（单质子近似）。');
+      if (support.notes.length) lines = lines.concat(support.notes);
+      el.className = 'support-note';
+      el.style.display = lines.length ? 'block' : 'none';
+    }
+    el.textContent = lines.join(' ');
   }
 
   function updateRegulatorRecommendation() {
@@ -3055,10 +4225,10 @@ var BufferPage = (function() {
       return;
     }
     var map = BufferCalc.BUFFER_REGULATOR_MAP[data.selectedBufferName];
-    var chemical = map && map[direction] ? map[direction] : Object.keys(BufferCalc.REGULATOR_TYPES).filter(function(k) {
-      return BufferCalc.REGULATOR_TYPES[k] === direction;
-    })[0];
+    var chemical = map && map[direction] ? map[direction] : (direction === 'base' ? 'NaOH' : 'HCl');
+    if (!BufferCalc.isRegulatorUsable(chemical)) chemical = direction === 'base' ? 'NaOH' : 'HCl';
     var db = BufferCalc.REGULATOR_DB[chemical];
+    if (chemical !== data.regulatorChemical) data.densityManual = false;
     data.regulatorChemical = chemical;
     data.regulatorChemicalName = db ? db.name : chemical;
     data.regulatorHint = (direction === 'base' ? '推荐加碱' : '推荐加酸') + ' (' + data.regulatorChemicalName + ')';
@@ -3070,59 +4240,115 @@ var BufferPage = (function() {
 
   function updateDensityFromChemical() {
     if (data.regulatorUnit !== '%') return;
-    var pct = parseFloat(data.regulatorConc);
-    if (isNaN(pct)) { data.regulatorDensity = ''; data.commonHint = ''; }
-    else {
-      var density = BufferCalc.lookupDensity(data.regulatorChemical, pct);
-      data.regulatorDensity = density ? String(density) : '';
-      var db = BufferCalc.REGULATOR_DB[data.regulatorChemical];
-      data.commonHint = db ? db.commonHint : '';
-      setInput('buffer-density', data.regulatorDensity);
-      $('buffer-common-hint').textContent = data.commonHint;
+    var pct = Units.parseNumber(data.regulatorConc);
+    var db = BufferCalc.REGULATOR_DB[data.regulatorChemical];
+    data.commonHint = db ? db.commonHint : '';
+    $('buffer-common-hint').textContent = data.commonHint;
+
+    if (isNaN(pct)) {
+      data.regulatorDensity = '';
+      data.densityInfo = null;
+      data.densityMessage = '输入质量分数后自动查表；也可手动输入密度。';
+    } else if (data.densityManual) {
+      data.densityMessage = '使用手动输入的密度；结果按该值换算，请确认来源与温度。';
+    } else {
+      var info = BufferCalc.lookupDensityInfo(data.regulatorChemical, pct);
+      if (!info.ok) {
+        data.regulatorDensity = '';
+        data.densityInfo = null;
+        data.densityMessage = info.error;
+      } else {
+        data.regulatorDensity = String(info.density);
+        data.densityInfo = info;
+        data.densityMessage = info.note + '；来源：' + info.source;
+      }
     }
+    setInput('buffer-density', data.regulatorDensity);
+    updateDensityNote();
     updateConvertedMolarity();
+  }
+
+  function updateDensityNote() {
+    var el = $('buffer-density-note');
+    var info = data.densityInfo;
+    var warn = !data.densityManual && info && !info.exact;
+    el.textContent = data.densityMessage || '';
+    el.className = 'density-note' + (warn ? ' warn' : '');
   }
 
   function updateConvertedMolarity() {
     if (data.regulatorUnit !== '%') return;
-    var pct = parseFloat(data.regulatorConc);
-    var density = parseFloat(data.regulatorDensity);
+    var pct = Units.parseNumber(data.regulatorConc);
+    var density = Units.parseNumber(data.regulatorDensity);
     var db = BufferCalc.REGULATOR_DB[data.regulatorChemical];
-    if (isNaN(pct) || isNaN(density) || !db) {
+    if (isNaN(pct) || isNaN(density) || !db || density < 0.5 || density > 2.5) {
       data.convertedMolarity = '';
+      data.convertedApprox = false;
       $('buffer-converted-val').textContent = '';
       return;
     }
     var m = BufferCalc.percentToMolar(pct, density, db.molarMass);
+    if (!isFinite(m) || m <= 0) {
+      data.convertedMolarity = '';
+      $('buffer-converted-val').textContent = '';
+      return;
+    }
+    data.convertedApprox = data.densityManual || !!(data.densityInfo && !data.densityInfo.exact);
     data.convertedMolarity = m.toFixed(3);
-    $('buffer-converted-val').textContent = data.convertedMolarity + ' mol/L';
+    $('buffer-converted-val').textContent = (data.convertedApprox ? '≈ ' : '') + data.convertedMolarity + ' mol/L';
   }
 
   function renderRegulatorQuickChips() {
+    var mEl = $('buffer-regulator-quick');
+    var pEl = $('buffer-pct-quick');
     if (data.regulatorUnit === 'M') {
-      $('buffer-regulator-quick').style.display = 'flex';
-      $('buffer-pct-quick').style.display = 'none';
-      $('buffer-regulator-quick').innerHTML = [0.1, 0.5, 1, 2, 5].map(function(v) {
-        return '<span class="quick-chip ' + (parseFloat(data.regulatorConc) === v ? 'active' : '') + '" data-value="' + v + '">' + v + ' M</span>';
-      }).join('');
+      mEl.style.display = 'flex';
+      pEl.style.display = 'none';
+      Dom.clear(mEl);
+      [0.1, 0.5, 1, 2, 5].forEach(function(v) {
+        var chip = Dom.el('span', 'quick-chip' + (Units.parseNumber(data.regulatorConc) === v ? ' active' : ''), v + ' M');
+        chip.setAttribute('data-value', String(v));
+        mEl.appendChild(chip);
+      });
     } else {
-      $('buffer-regulator-quick').style.display = 'none';
-      $('buffer-pct-quick').style.display = 'flex';
+      mEl.style.display = 'none';
+      pEl.style.display = 'flex';
+      Dom.clear(pEl);
       var db = BufferCalc.REGULATOR_DB[data.regulatorChemical];
       var pcts = db ? Object.keys(db.densityMap).map(Number) : [10, 20, 30];
-      $('buffer-pct-quick').innerHTML = pcts.map(function(v) {
-        return '<span class="quick-chip ' + (parseFloat(data.regulatorConc) === v ? 'active' : '') + '" data-value="' + v + '">' + v + '%</span>';
-      }).join('');
+      pcts.forEach(function(v) {
+        var chip = Dom.el('span', 'quick-chip' + (Units.parseNumber(data.regulatorConc) === v ? ' active' : ''), v + '%');
+        chip.setAttribute('data-value', String(v));
+        pEl.appendChild(chip);
+      });
     }
   }
 
+  function setBufferError(message) {
+    data.error = message || '';
+    data.warning = '';
+    data.result = {};
+    data.resultShown = false;
+    $('buffer-error').textContent = data.error;
+    $('buffer-error').style.display = data.error ? 'block' : 'none';
+    $('buffer-warning').style.display = 'none';
+    $('buffer-result-area').style.display = 'none';
+  }
+
   function doModeACalc() {
-    var ha = parseFloat(data.haConc);
-    var a = parseFloat(data.aConc);
-    var pka = parseFloat(data.pKa);
-    if (isNaN(ha) || isNaN(a) || isNaN(pka)) {
+    var ha = Units.parseNumber(data.haConc);
+    var a = Units.parseNumber(data.aConc);
+    var pka = Units.parseNumber(data.pKa);
+    if (isNaN(ha) && isNaN(a)) {
       $('buffer-modeA-result').style.display = 'none';
       $('buffer-modeA-error').style.display = 'none';
+      return;
+    }
+    if (isNaN(ha) || isNaN(a) || isNaN(pka)) {
+      data.modeAError = '请输入有效的 [HA]、[A⁻] 和 pKa';
+      $('buffer-modeA-error').textContent = data.modeAError;
+      $('buffer-modeA-error').style.display = 'block';
+      $('buffer-modeA-result').style.display = 'none';
       return;
     }
     var result = BufferCalc.calcPhFromConcentrations(ha, a, pka);
@@ -3137,25 +4363,52 @@ var BufferPage = (function() {
     $('buffer-modeA-result').style.display = 'block';
     $('buffer-modeA-error').style.display = 'none';
     $('buffer-modeA-ph').textContent = data.modeAResult;
-    $('buffer-modeA-formula').textContent = 'pH = pKa + log([A-]/[HA]) = ' + pka + ' + log(' + a + '/' + ha + ')';
+    var formula = 'pH = pKa + log([A⁻]/[HA]) = ' + pka + ' + log(' + a + '/' + ha + ')';
+    if (result.warning) formula += '。' + result.warning;
+    $('buffer-modeA-formula').textContent = formula;
+  }
+
+  function formatAmount(v) {
+    if (!isFinite(v)) return '—';
+    if (v === 0) return '0';
+    if (Math.abs(v) >= 0.01) return v.toFixed(2);
+    return v.toExponential(2);
   }
 
   function doModeBCalc() {
     var totalConcMmol = getTotalConcMmol();
-    var vol = parseFloat(data.bufferVol);
-    var pka = parseFloat(data.pKa);
-    var tPh = parseFloat(data.targetPh);
+    var vol = Units.parseNumber(data.bufferVol);
+    var pka = Units.parseNumber(data.pKa);
+    var tPh = Units.parseNumber(data.targetPh);
 
     if (isNaN(totalConcMmol) || isNaN(vol) || isNaN(pka) || isNaN(tPh)) {
       $('buffer-result-area').style.display = 'none';
       $('buffer-error').style.display = 'none';
       $('buffer-warning').style.display = 'none';
+      data.result = {};
+      data.resultShown = false;
+      return;
+    }
+
+    var support = BufferCalc.getPresetSupport(data.currentPreset);
+    if (!support.modeB) {
+      setBufferError('该缓冲对不提供加液体积：' + (support.reason || '当前单质子模型不适用') +
+        ' 可切换到模式 A，用 [A⁻]/[HA] 比值估算 pH（仍需实测）。');
       return;
     }
 
     var volMl = data.volUnit === 'L' ? vol * 1000 : vol;
     ensureRegulatorMatchesResult(getExpectedRegulatorType());
     var regM = getRegulatorConcM();
+    if (isNaN(regM) || regM <= 0) {
+      setBufferError(data.regulatorUnit === '%'
+        ? '请先输入有效的质量分数和密度（未收录的浓度可手动输入实测密度）'
+        : '调节剂浓度必须大于 0');
+      return;
+    }
+
+    var approximate = data.regulatorUnit === '%' &&
+      (data.densityManual || !!(data.densityInfo && !data.densityInfo.exact));
 
     var result = BufferCalc.calcBufferAdjust({
       totalConc: totalConcMmol,
@@ -3163,49 +4416,47 @@ var BufferPage = (function() {
       pKa: pka,
       targetPh: tPh,
       regulatorConc: regM,
-      startMode: data.startMode
+      startMode: data.startMode,
+      regulatorChemical: data.regulatorChemical,
+      presetName: data.currentPreset ? data.currentPreset.name : '',
+      approximateDensity: approximate
     });
 
     if (result.error) {
-      data.error = result.error;
-      data.warning = '';
-      data.result = {};
-      $('buffer-error').textContent = result.error;
-      $('buffer-error').style.display = 'block';
-      $('buffer-warning').style.display = 'none';
-      $('buffer-result-area').style.display = 'none';
+      setBufferError(result.error);
       return;
     }
 
     data.error = '';
     data.result = result;
+    data.approximate = approximate;
+    data.warning = result.warnings.join(' ');
 
-    var rv = result.regulatorVol;
-    if (data.volUnit === 'L') rv /= 1000;
-    if (rv < 0.1 && data.volUnit === 'mL') {
-      data.regulatorVolDisplay = (rv * 1000).toFixed(1);
+    var rv = result.regulatorVolMl;
+    var dp = Storage.getSettings().decimalPlaces;
+    // 调节剂体积按可读性选择单位，避免把 0.5 mL 显示成 0.001 L 这样的舍入损失
+    if (rv === 0) {
+      data.regulatorVolDisplay = '0';
+      data.regulatorVolUnit = 'mL';
+    } else if (rv < 0.1) {
+      data.regulatorVolDisplay = (rv * 1000).toFixed(1).replace(/0+$/, '').replace(/\.$/, '');
       data.regulatorVolUnit = 'μL';
-    } else {
-      var dp = Storage.getSettings().decimalPlaces;
+    } else if (rv < 1000) {
       data.regulatorVolDisplay = rv.toFixed(dp).replace(/0+$/, '').replace(/\.$/, '');
-      data.regulatorVolUnit = data.volUnit;
-    }
-    data.deltaMmolDisplay = result.deltaAbs.toFixed(2);
-
-    var deltaPh = Math.abs(tPh - pka);
-    if (deltaPh > 1) {
-      data.warning = '目标 pH 距 pKa 较远 (' + deltaPh.toFixed(1) + ' 单位)，缓冲能力弱，需较多调节剂';
+      data.regulatorVolUnit = 'mL';
     } else {
-      data.warning = '';
+      data.regulatorVolDisplay = (rv / 1000).toFixed(dp).replace(/0+$/, '').replace(/\.$/, '');
+      data.regulatorVolUnit = 'L';
     }
+    data.deltaMmolDisplay = formatAmount(result.deltaMmol);
 
     var helperEl = $('buffer-target-ph-helper');
     if (data.startMode === 'equimolar') {
       helperEl.textContent = '当前 pH = pKa = ' + pka + '，目标与当前偏差越大需调节量越大';
     } else if (data.startMode === 'base') {
-      helperEl.textContent = '起始为纯碱 (pH >> pKa)，需加酸调节至目标';
+      helperEl.textContent = '起始为全 A⁻（pH >> pKa），需加酸调节至目标';
     } else {
-      helperEl.textContent = '起始为纯酸 (pH << pKa)，需加碱调节至目标';
+      helperEl.textContent = '起始为全 HA（pH << pKa），需加碱调节至目标';
     }
 
     renderBufferResult();
@@ -3213,30 +4464,46 @@ var BufferPage = (function() {
 
   function renderBufferResult() {
     var r = data.result;
+    var area = $('buffer-result-area');
     if (r.regulatorVol === undefined) {
-      $('buffer-result-area').style.display = 'none';
+      area.style.display = 'none';
+      data.resultShown = false;
       return;
     }
-    $('buffer-result-area').style.display = 'block';
+    var wasShown = data.resultShown;
+    area.style.display = 'block';
+    data.resultShown = true;
     $('buffer-error').style.display = data.error ? 'block' : 'none';
     $('buffer-error').textContent = data.error;
     $('buffer-warning').style.display = data.warning ? 'block' : 'none';
     $('buffer-warning').textContent = data.warning;
 
     $('br-start').textContent = r.startLabel;
-    $('br-direction').textContent = r.regulatorLabel + ' (' + data.regulatorChemicalName + ')';
-    $('br-direction').className = 'r-value ' + (r.regulatorType === 'base' ? 'base' : 'acid');
+    if (r.regulatorType === 'none') {
+      $('br-direction').textContent = '无需调节（已在目标 pH）';
+      $('br-direction').className = 'r-value';
+    } else {
+      $('br-direction').textContent = r.regulatorLabel + ' (' + data.regulatorChemicalName + ')';
+      $('br-direction').className = 'r-value ' + (r.regulatorType === 'base' ? 'base' : 'acid');
+    }
     $('br-targetPh').textContent = r.targetPh;
-    $('br-vol').textContent = data.regulatorVolDisplay + ' ' + data.regulatorVolUnit;
+    $('br-vol').textContent = (data.approximate ? '≈ ' : '') + data.regulatorVolDisplay + ' ' + data.regulatorVolUnit;
     $('br-mmol').textContent = data.deltaMmolDisplay + ' mmol';
     $('br-formula').textContent = r.formula;
+
+    if (!wasShown) {
+      setTimeout(function() {
+        UI.revealAboveTabBar(area);
+        if (data.warning) UI.revealAboveTabBar($('buffer-warning'));
+      }, 0);
+    }
   }
 
   function getExpectedRegulatorType() {
     var totalConcMmol = getTotalConcMmol();
-    var vol = parseFloat(data.bufferVol);
-    var pka = parseFloat(data.pKa);
-    var tPh = parseFloat(data.targetPh);
+    var vol = Units.parseNumber(data.bufferVol);
+    var pka = Units.parseNumber(data.pKa);
+    var tPh = Units.parseNumber(data.targetPh);
     if (isNaN(totalConcMmol) || isNaN(vol) || isNaN(pka) || isNaN(tPh)) {
       if (data.startMode === 'base') return 'acid';
       if (data.startMode === 'acid') return 'base';
@@ -3250,100 +4517,115 @@ var BufferPage = (function() {
       pKa: pka,
       targetPh: tPh,
       regulatorConc: 1,
-      startMode: data.startMode
+      startMode: data.startMode,
+      presetName: data.currentPreset ? data.currentPreset.name : ''
     });
-    return preview.error ? null : preview.regulatorType;
+    if (preview.error) return null;
+    return preview.regulatorType === 'none' ? null : preview.regulatorType;
   }
 
   function ensureRegulatorMatchesResult(type) {
-    if (!type || BufferCalc.REGULATOR_TYPES[data.regulatorChemical] === type) return;
-    var targetPh = parseFloat(data.targetPh);
-    var pKa = parseFloat(data.pKa);
-    if (!isNaN(targetPh) && !isNaN(pKa) && data.selectedBufferName) {
-      var rec = BufferCalc.recommendRegulator(data.selectedBufferName, type === 'base' ? pKa + 0.01 : pKa - 0.01, pKa);
-      if (rec && BufferCalc.REGULATOR_TYPES[rec.chemical] === type) {
-        data.regulatorChemical = rec.chemical;
-        var recDb = BufferCalc.REGULATOR_DB[rec.chemical];
-        data.regulatorChemicalName = recDb ? recDb.name : rec.chemical;
-        data.regulatorHint = (type === 'base' ? '需要加碱' : '需要加酸') + ' (' + data.regulatorChemicalName + ')';
-        $('buffer-regulator-hint').style.display = 'block';
-        $('buffer-regulator-hint-text').textContent = data.regulatorHint;
-        updateDensityFromChemical();
-        renderRegulatorQuickChips();
-        return;
-      }
-    }
-    var fallback = Object.keys(BufferCalc.REGULATOR_TYPES).filter(function(k) {
-      return BufferCalc.REGULATOR_TYPES[k] === type;
-    })[0];
-    if (fallback) {
-      data.regulatorChemical = fallback;
-      var db = BufferCalc.REGULATOR_DB[fallback];
-      data.regulatorChemicalName = db ? db.name : fallback;
-      data.regulatorHint = (type === 'base' ? '需要加碱' : '需要加酸') + ' (' + data.regulatorChemicalName + ')';
-      $('buffer-regulator-hint').style.display = 'block';
-      $('buffer-regulator-hint-text').textContent = data.regulatorHint;
-      updateDensityFromChemical();
-      renderRegulatorQuickChips();
-    }
+    if (!type) return;
+    if (BufferCalc.isRegulatorUsable(data.regulatorChemical) &&
+        BufferCalc.REGULATOR_TYPES[data.regulatorChemical] === type) return;
+
+    var pKa = Units.parseNumber(data.pKa);
+    var rec = BufferCalc.recommendRegulator(data.selectedBufferName,
+      type === 'base' ? (isNaN(pKa) ? 7 : pKa + 0.01) : (isNaN(pKa) ? 7 : pKa - 0.01), pKa);
+    var chem = (rec && BufferCalc.isRegulatorUsable(rec.chemical) && BufferCalc.REGULATOR_TYPES[rec.chemical] === type)
+      ? rec.chemical
+      : (type === 'base' ? 'NaOH' : 'HCl');
+
+    data.regulatorChemical = chem;
+    var db = BufferCalc.REGULATOR_DB[chem];
+    data.regulatorChemicalName = db ? db.name : chem;
+    data.regulatorHint = (type === 'base' ? '需要加碱' : '需要加酸') + ' (' + data.regulatorChemicalName + ')';
+    $('buffer-regulator-hint').style.display = 'block';
+    $('buffer-regulator-hint-text').textContent = data.regulatorHint;
+    updateDensityFromChemical();
+    renderRegulatorQuickChips();
   }
 
   function getTotalConcMmol() {
-    var v = parseFloat(data.totalConc);
+    var v = Units.parseNumber(data.totalConc);
     if (isNaN(v)) return NaN;
     return data.totalConcUnit === 'M' ? v * 1000 : v;
   }
 
   function getRegulatorConcM() {
-    if (data.regulatorUnit === 'M') {
-      return parseFloat(data.regulatorConc);
-    }
-    var pct = parseFloat(data.regulatorConc);
-    var density = parseFloat(data.regulatorDensity);
+    if (data.regulatorUnit === 'M') return Units.parseNumber(data.regulatorConc);
+    var pct = Units.parseNumber(data.regulatorConc);
+    var density = Units.parseNumber(data.regulatorDensity);
     var db = BufferCalc.REGULATOR_DB[data.regulatorChemical];
     if (isNaN(pct) || isNaN(density) || !db) return NaN;
+    if (density < 0.5 || density > 2.5) return NaN;
     return BufferCalc.percentToMolar(pct, density, db.molarMass);
   }
 
   function showPkaModal() {
     var oldMask = document.getElementById('picker-mask');
-    if (oldMask) { oldMask.remove(); }
+    if (oldMask) {
+      if (typeof oldMask._unfix === 'function') oldMask._unfix();
+      oldMask.remove();
+    }
     var mask = document.createElement('div');
     mask.id = 'picker-mask';
     mask.className = 'picker-mask';
+
+    var panel = Dom.el('div', 'picker-panel');
+    panel.appendChild(Dom.el('div', 'picker-title', '手动输入 pKa'));
+    var inputRow = Dom.el('div', 'pka-input-row');
+    var input = document.createElement('input');
+    input.type = 'number';
+    input.id = 'pka-input';
+    input.placeholder = '输入 pKa 值 (0–14)';
+    input.setAttribute('inputmode', 'decimal');
+    input.value = data.pKa || '';
+    inputRow.appendChild(input);
+    panel.appendChild(inputRow);
+
+    var btnRow = Dom.el('div', 'pka-btn-row');
+    var cancelBtn = Dom.el('button', 'btn btn-outline', '取消');
+    cancelBtn.id = 'pka-cancel';
+    var confirmBtn = Dom.el('button', 'btn btn-primary', '确定');
+    confirmBtn.id = 'pka-confirm';
+    btnRow.appendChild(cancelBtn);
+    btnRow.appendChild(confirmBtn);
+    panel.appendChild(btnRow);
+
+    mask.appendChild(panel);
     document.body.appendChild(mask);
-    mask.innerHTML =
-      '<div class="picker-panel">' +
-        '<div class="picker-title">手动输入 pKa</div>' +
-        '<div class="pka-input-row">' +
-          '<input type="number" id="pka-input" placeholder="输入 pKa 值" value="' + (data.pKa || '') + '"/>' +
-        '</div>' +
-        '<div class="pka-btn-row">' +
-          '<button class="btn btn-outline" id="pka-cancel">取消</button>' +
-          '<button class="btn btn-primary" id="pka-confirm">确定</button>' +
-        '</div>' +
-      '</div>';
     mask.style.display = 'flex';
+    var unfix = UI.fitMaskToViewport(mask);
+    mask._unfix = unfix;
+    setTimeout(function() {
+      input.focus();
+      if (input.scrollIntoView) input.scrollIntoView({ block: 'center' });
+    }, 250);
 
     function close() {
       mask.style.display = 'none';
+      unfix();
       document.getElementById('pka-cancel').removeEventListener('click', close);
       document.getElementById('pka-confirm').removeEventListener('click', onConfirm);
       mask.removeEventListener('click', onMaskClick);
     }
     function onConfirm() {
-      var v = parseFloat(document.getElementById('pka-input').value);
-      if (isNaN(v) || v <= 0 || v > 14) {
-        UI.showToast('pKa 应在 0-14 之间');
+      var v = Units.parseNumber(document.getElementById('pka-input').value);
+      if (isNaN(v) || v < 0 || v > 14) {
+        UI.showToast('pKa 应在 0–14 之间');
         return;
       }
       data.pKa = String(v);
       data.selectedBufferIndex = -1;
       data.selectedBufferName = '自定义缓冲对';
+      data.currentPreset = null;
       data.bufferRange = '';
       $('buffer-sel-text').textContent = '自定义缓冲对';
       $('buffer-pka-val').textContent = v;
       $('buffer-range-hint').textContent = '';
+      renderSupportNote();
+      renderStartHint();
       updateRegulatorRecommendation();
       doModeBCalc();
       close();
@@ -3435,7 +4717,7 @@ var ReagentsPage = (function() {
     $('reagent-preset-list').addEventListener('click', function(e) {
       var item = e.target.closest('.reagent-item');
       if (!item) return;
-      var mm = parseFloat(item.getAttribute('data-molarmass'));
+      var mm = Units.parseNumber(item.getAttribute('data-molarmass'));
       if (!isNaN(mm)) {
         App.setGlobalData('pendingMolarMass', mm);
         App.switchTab(0);
@@ -3443,14 +4725,10 @@ var ReagentsPage = (function() {
     });
 
     $('reagent-custom-list').addEventListener('click', function(e) {
-      if (e.target.classList.contains('reagent-delete')) {
-        var name = e.target.getAttribute('data-name');
-        deleteCustom(name);
-        return;
-      }
+      if (e.target.classList.contains('reagent-delete')) return; // 删除按钮自行处理
       var item = e.target.closest('.reagent-item');
       if (!item) return;
-      var mm = parseFloat(item.getAttribute('data-molarmass'));
+      var mm = Units.parseNumber(item.getAttribute('data-molarmass'));
       if (!isNaN(mm)) {
         App.setGlobalData('pendingMolarMass', mm);
         App.switchTab(0);
@@ -3458,53 +4736,82 @@ var ReagentsPage = (function() {
     });
   }
 
+  function buildReagentItem(r, isCustom) {
+    var item = Dom.el('div', 'reagent-item');
+    item.setAttribute('data-molarmass', String(r.molarMass));
+
+    var left = Dom.el('div');
+    left.appendChild(Dom.el('span', 'r-name', r.name));
+    if (r.formula) {
+      left.appendChild(document.createTextNode(' '));
+      left.appendChild(Dom.el('span', 'r-formula', r.formula));
+    }
+    item.appendChild(left);
+
+    if (isCustom) {
+      var right = Dom.el('div');
+      right.appendChild(Dom.el('span', 'r-mass', r.molarMass + ' g/mol'));
+      var del = Dom.el('span', 'reagent-delete', '删除');
+      del.setAttribute('role', 'button');
+      del.setAttribute('tabindex', '0');
+      // 闭包捕获名称，避免把用户输入写进 HTML 属性
+      del.addEventListener('click', function(e) {
+        e.stopPropagation();
+        deleteCustom(r.name);
+      });
+      right.appendChild(del);
+      item.appendChild(right);
+    } else {
+      item.appendChild(Dom.el('span', 'r-mass', r.molarMass + ' g/mol'));
+    }
+    return item;
+  }
+
   function refreshList() {
     var kw = keyword.toLowerCase();
     var filteredPreset = PRESET_REAGENTS.filter(function(r) {
-      return !kw || r.name.toLowerCase().includes(kw) || r.formula.toLowerCase().includes(kw);
+      return !kw || r.name.toLowerCase().indexOf(kw) >= 0 || r.formula.toLowerCase().indexOf(kw) >= 0;
     });
 
     var customReagents = Storage.getCustomReagents();
     var filteredCustom = customReagents.filter(function(r) {
-      return !kw || r.name.toLowerCase().includes(kw) || (r.formula && r.formula.toLowerCase().includes(kw));
+      return !kw || r.name.toLowerCase().indexOf(kw) >= 0 ||
+        (r.formula && r.formula.toLowerCase().indexOf(kw) >= 0);
     });
 
     var presetEl = $('reagent-preset-list');
-    presetEl.innerHTML = filteredPreset.map(function(r) {
-      return '<div class="reagent-item" data-molarmass="' + r.molarMass + '">' +
-        '<div><span class="r-name">' + r.name + '</span> <span class="r-formula">' + r.formula + '</span></div>' +
-        '<span class="r-mass">' + r.molarMass + ' g/mol</span>' +
-      '</div>';
-    }).join('');
+    Dom.clear(presetEl);
     if (filteredPreset.length === 0) {
-      presetEl.innerHTML = '<div class="empty-hint">无匹配结果</div>';
+      presetEl.appendChild(Dom.el('div', 'empty-hint', '无匹配结果'));
+    } else {
+      filteredPreset.forEach(function(r) {
+        presetEl.appendChild(buildReagentItem(r, false));
+      });
     }
 
     $('custom-section-label').style.display = filteredCustom.length > 0 ? 'block' : 'none';
     var customEl = $('reagent-custom-list');
-    if (filteredCustom.length === 0) {
-      customEl.innerHTML = '';
-    } else {
-      customEl.innerHTML = filteredCustom.map(function(r) {
-        return '<div class="reagent-item" data-molarmass="' + r.molarMass + '">' +
-          '<div><span class="r-name">' + r.name + '</span></div>' +
-          '<div><span class="r-mass">' + r.molarMass + ' g/mol</span>' +
-          '<span class="reagent-delete" data-name="' + r.name + '">删除</span></div>' +
-        '</div>';
-      }).join('');
-    }
+    Dom.clear(customEl);
+    filteredCustom.forEach(function(r) {
+      customEl.appendChild(buildReagentItem(r, true));
+    });
   }
 
   function addReagent() {
-    if (!newName) { UI.showToast('请输入试剂名称'); return; }
-    var mass = parseFloat(newMass);
-    if (isNaN(mass) || mass <= 0) { UI.showToast('请输入有效的摩尔质量'); return; }
+    var name = (newName || '').trim().replace(/[\u0000-\u001f\u007f]/g, '');
+    if (!name) { UI.showToast('请输入试剂名称'); return; }
+    if (name.length > 40) { UI.showToast('试剂名称不能超过 40 个字符'); return; }
+    var mass = Units.parseNumber(newMass);
+    if (isNaN(mass) || mass <= 0 || mass > 1e6) {
+      UI.showToast('请输入有效的摩尔质量 (g/mol)');
+      return;
+    }
 
-    var exists = PRESET_REAGENTS.some(function(r) { return r.name === newName; });
+    var exists = PRESET_REAGENTS.some(function(r) { return r.name === name; });
     if (exists) { UI.showToast('已存在同名试剂'); return; }
 
-    var ok = Storage.addCustomReagent({ name: newName, formula: '', molarMass: mass });
-    if (!ok) { UI.showToast('已存在同名试剂'); return; }
+    var res = Storage.addCustomReagent({ name: name, formula: '', molarMass: mass });
+    if (!res.ok) { UI.showToast(res.error || '添加失败'); return; }
 
     UI.showToast('已添加');
     newName = '';
@@ -3516,7 +4823,9 @@ var ReagentsPage = (function() {
 
   function deleteCustom(name) {
     UI.showModal('删除试剂', '确定删除「' + name + '」吗？', function() {
-      Storage.removeCustomReagent(name);
+      if (!Storage.removeCustomReagent(name)) {
+        UI.showToast('删除失败：无法写入本地存储');
+      }
       refreshList();
     });
   }
@@ -3546,6 +4855,14 @@ var SettingsPage = (function() {
   function loadSettings() {
     settings = Storage.getSettings();
     renderAll();
+    var statusEl = $('storage-status');
+    if (statusEl) {
+      if (Storage.isAvailable()) {
+        statusEl.textContent = '本地存储可用。数据只保存在本浏览器中，不会跨设备同步。';
+      } else {
+        statusEl.textContent = '⚠ 当前浏览器禁用了本地存储：计算仍可使用，但设置、历史记录和导入/导出无法保存。';
+      }
+    }
   }
 
   function bindEvents() {
@@ -3588,14 +4905,20 @@ var SettingsPage = (function() {
 
     $('settings-clear-history').addEventListener('click', function() {
       UI.showModal('确认清除', '将清除所有计算记录，不可恢复。', function() {
-        Storage.clearAllHistory();
+        if (!Storage.clearAllHistory()) {
+          UI.showToast('清除失败：浏览器禁用了本地存储');
+          return;
+        }
         UI.showToast('已清除');
       });
     });
 
     $('settings-reset').addEventListener('click', function() {
       UI.showModal('恢复默认', '将恢复所有设置为默认值，不会清除历史记录。', function() {
-        Storage.resetSettings();
+        if (!Storage.resetSettings()) {
+          UI.showToast('恢复失败：浏览器禁用了本地存储');
+          return;
+        }
         loadSettings();
         applyTheme('morandi');
         UI.showToast('已恢复默认');
@@ -3605,18 +4928,89 @@ var SettingsPage = (function() {
     $('settings-theme').addEventListener('click', function(e) {
       if (e.target.classList.contains('option-chip')) {
         var theme = e.target.getAttribute('data-value');
+        if (Storage.THEMES.indexOf(theme) < 0) return;
         settings.theme = theme;
         Storage.saveSettings(settings);
         applyTheme(theme);
         renderAll();
       }
     });
+
+    $('settings-export').addEventListener('click', exportData);
+    $('settings-import').addEventListener('click', function() {
+      $('settings-import-file').click();
+    });
+    $('settings-import-file').addEventListener('change', importFile);
+  }
+
+  function exportData() {
+    var data = Storage.exportData();
+    var json = JSON.stringify(data, null, 2);
+    var filename = 'solucalc-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    try {
+      if (typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) {
+        throw new Error('download unsupported');
+      }
+      var blob = new Blob([json], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      UI.showToast('已导出数据文件');
+    } catch (e) {
+      UI.copyToClipboard(json);
+      UI.showToast('已复制导出 JSON（当前浏览器不支持直接下载）');
+    }
+  }
+
+  function importFile() {
+    var input = $('settings-import-file');
+    var file = input.files && input.files[0];
+    if (!file) return;
+    if (file.size > 1024 * 1024) {
+      input.value = '';
+      UI.showToast('导入文件过大（上限 1 MB）');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function() {
+      var text = String(reader.result || '');
+      input.value = '';
+      var obj;
+      try {
+        obj = JSON.parse(text);
+      } catch (e) {
+        UI.showToast('JSON 解析失败，请选择本工具导出的文件');
+        return;
+      }
+      UI.showModal('确认导入', '导入会覆盖当前设置、自定义试剂和历史记录，且无法撤销。默认单位在刷新后应用到计算页。确定继续吗？', function() {
+        var res = Storage.importData(obj);
+        if (!res.ok) {
+          UI.showToast(res.error || '导入失败');
+          return;
+        }
+        loadSettings();
+        applyTheme(settings.theme);
+        UI.showToast('已导入 ' + res.counts.customReagents + ' 个自定义试剂、' +
+          (res.counts.mole + res.counts.mix + res.counts.buffer) + ' 条历史记录');
+      });
+    };
+    reader.onerror = function() {
+      input.value = '';
+      UI.showToast('读取文件失败');
+    };
+    reader.readAsText(file);
   }
 
   function applyTheme(theme) {
+    if (Storage.THEMES.indexOf(theme) < 0) theme = 'morandi';
     var html = document.documentElement;
     html.classList.remove('theme-indigo', 'theme-forest');
-    if (theme && theme !== 'morandi') {
+    if (theme !== 'morandi') {
       html.classList.add('theme-' + theme);
     }
     var metaLight = document.querySelector('meta[name="theme-color"][media*="light"]');
@@ -3635,7 +5029,7 @@ var SettingsPage = (function() {
     renderChips('settings-decimals', [1, 2, 3, 4, 5], settings.decimalPlaces);
     renderChips('settings-mass-unit', ['mg', 'g', 'kg'], settings.defaultMassUnit);
     renderChips('settings-vol-unit', ['mL', 'L'], settings.defaultVolUnit);
-    renderChips('settings-conc-unit', ['%', 'mol/L', 'g/L', 'ppm'], settings.defaultConcUnit);
+    renderChips('settings-conc-unit', ['%(w/v)', 'mol/L', 'g/L', 'ppm'], settings.defaultConcUnit);
     renderChips('settings-theme', [
       { value: 'morandi', label: '莫兰迪' },
       { value: 'indigo', label: '靛蓝紫' },
@@ -3646,11 +5040,14 @@ var SettingsPage = (function() {
 
   function renderChips(containerId, options, current) {
     var el = document.getElementById(containerId);
-    el.innerHTML = options.map(function(opt) {
+    Dom.clear(el);
+    options.forEach(function(opt) {
       var val = typeof opt === 'object' ? opt.value : opt;
       var label = typeof opt === 'object' ? opt.label : opt;
-      return '<span class="option-chip ' + (val === current ? 'active' : '') + '" data-value="' + val + '">' + label + '</span>';
-    }).join('');
+      var chip = Dom.el('span', 'option-chip' + (val === current ? ' active' : ''), label);
+      chip.setAttribute('data-value', String(val));
+      el.appendChild(chip);
+    });
   }
 
   function $(id) { return document.getElementById(id); }
@@ -3669,11 +5066,31 @@ var App = (function() {
   var pages = {};
 
   function init() {
+    Storage.setErrorHandler(function(msg) { UI.showToast(msg, 'none'); });
+
     // Apply saved theme before rendering
     var savedSettings = Storage.getSettings();
     var currentTheme = savedSettings.theme || 'morandi';
+    if (Storage.THEMES.indexOf(currentTheme) < 0) currentTheme = 'morandi';
     if (currentTheme !== 'morandi') {
       document.documentElement.classList.add('theme-' + currentTheme);
+    }
+
+    // 移动端键盘：数字输入使用小数点键盘；文本输入关闭自动大写/纠错
+    document.querySelectorAll('input[type="number"]').forEach(function(input) {
+      if (!input.getAttribute('inputmode')) input.setAttribute('inputmode', 'decimal');
+      if (!input.getAttribute('step')) input.setAttribute('step', 'any');
+    });
+    document.querySelectorAll('input[type="text"]').forEach(function(input) {
+      if (!input.getAttribute('autocapitalize')) input.setAttribute('autocapitalize', 'off');
+      if (!input.getAttribute('autocomplete')) input.setAttribute('autocomplete', 'off');
+      if (!input.getAttribute('spellcheck')) input.setAttribute('spellcheck', 'false');
+    });
+
+    if (!Storage.isAvailable()) {
+      setTimeout(function() {
+        UI.showToast('本地存储不可用：计算可正常使用，设置与历史不会保存', 'none');
+      }, 800);
     }
 
     pages.mole = MolePage;
