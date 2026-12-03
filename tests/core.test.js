@@ -491,20 +491,26 @@ test('Storage: 自定义试剂添加、重复、非法值、删除', function() 
   assert.equal(S.getCustomReagents().length, 0);
 });
 
-test('Storage: 存储不可用时读写降级且不抛出', function() {
+test('Storage: 存储不可用时退化为会话内存且不抛出', function() {
   const env = load({ all: false, storage: 'unavailable' });
   const S = env.sandbox.Storage;
   assert.equal(S.isAvailable(), false);
   assert.equal(S.getHistory('hist_mole').length, 0);
-  assert.equal(S.addHistory('hist_mole', { a: 1 }), false);
-  assert.equal(S.saveSettings({ decimalPlaces: 2 }), false);
-  assert.equal(S.getSettings().decimalPlaces, 3);
+  assert.equal(S.addHistory('hist_mole', { a: 1 }), true);
+  assert.equal(S.getHistory('hist_mole').length, 1, '本次会话内仍可读回');
+  assert.equal(S.getLastWritePersisted(), false);
+  assert.equal(S.saveSettings({ decimalPlaces: 2 }), true);
+  assert.equal(S.getSettings().decimalPlaces, 2);
   assert.equal(S.getCustomReagents().length, 0);
-  assert.equal(S.addCustomReagent({ name: 'X', molarMass: 100 }).ok, false);
-  assert.equal(S.clearAllHistory(), false);
+  const added = S.addCustomReagent({ name: 'X', molarMass: 100 });
+  assert.equal(added.ok, true);
+  assert.equal(added.persisted, false);
+  assert.equal(S.getCustomReagents().length, 1, '自定义试剂本次会话可用');
+  assert.equal(S.clearAllHistory(), true);
+  assert.equal(S.getHistory('hist_mole').length, 0);
 });
 
-test('Storage: 写入配额满时保留读取能力、返回失败并通知', function() {
+test('Storage: 写入配额满时会话内可用、持久化标记为 false 并通知', function() {
   const env = load({
     all: false,
     storage: 'write',
@@ -514,9 +520,11 @@ test('Storage: 写入配额满时保留读取能力、返回失败并通知', fu
   let messages = [];
   S.setErrorHandler(function(m) { messages.push(m); });
   assert.equal(S.getSettings().decimalPlaces, 2);
-  assert.equal(S.addHistory('hist_mole', { a: 1 }), false);
-  assert.equal(messages.length, 1);
-  assert.match(messages[0], /保存失败/);
+  assert.equal(S.addHistory('hist_mole', { a: 1 }), true);
+  assert.equal(S.getHistory('hist_mole').length, 1);
+  assert.equal(S.getLastWritePersisted(), false);
+  assert.ok(messages.length >= 1);
+  assert.match(messages[0], /保存失败|本次打开/);
 });
 
 test('Storage: 导出/导入往返，拒绝错误文件', function() {

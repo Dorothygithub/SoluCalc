@@ -1068,6 +1068,7 @@ input, button, .unit-picker, .quick-chip, .option-chip, .tab-item,
 }
 .density-note.warn { color: var(--danger); }
 .privacy-note { font-size: 11px; color: var(--text-muted); margin-top: 8px; line-height: 1.6; }
+.privacy-note.warn { color: var(--danger); font-weight: 600; }
 .storage-banner {
   margin: 8px 12px;
   padding: 10px 14px;
@@ -1297,6 +1298,7 @@ input, button, .unit-picker, .quick-chip, .option-chip, .tab-item,
         </div>
         <div class="range-hint" id="buffer-range-hint"></div>
         <div class="support-note" id="buffer-support-note" style="display:none"></div>
+        <div class="helper-text">缓冲液按预设 pKa 体系计算，不读取自定义试剂列表；自定义试剂请到「溶液配制 → 化合物」选择。需要新的缓冲体系时，用上方「手动修改」输入 pKa。</div>
       </div>
 
       <!-- Mode A -->
@@ -1454,6 +1456,9 @@ input, button, .unit-picker, .quick-chip, .option-chip, .tab-item,
           <input type="number" id="reagent-mass-input" placeholder="摩尔质量 (g/mol)" inputmode="decimal"/>
         </div>
         <button class="btn btn-primary" style="margin-top:8px;width:100%" id="reagent-add-btn">添加</button>
+        <button class="btn btn-outline" style="margin-top:8px;width:100%" id="reagent-export">导出数据备份</button>
+        <div class="privacy-note">添加后可在「溶液配制 → 化合物」中直接选择。自定义试剂保存在当前浏览器，下次打开仍会保留；换浏览器或清除网站数据后会丢失，可用上面的「导出数据备份」保存。</div>
+        <div class="privacy-note" id="reagent-storage-status"></div>
       </div>
     </div>
 
@@ -2504,6 +2509,9 @@ var Storage = (function() {
   var errorHandler = null;
   var lastError = '';
   var lastReportAt = 0;
+  // 浏览器禁用 localStorage 时的会话内兜底，保证本次使用仍能添加/使用自定义试剂
+  var memoryStore = {};
+  var lastWritePersisted = true;
 
   function report(message) {
     lastError = message;
@@ -2536,29 +2544,47 @@ var Storage = (function() {
 
   function readJSON(key, fallback) {
     try {
-      if (!hasLocalStorage()) return fallback;
+      if (!hasLocalStorage()) {
+        return memoryStore[key] !== undefined ? memoryStore[key] : fallback;
+      }
       var raw = localStorage.getItem(key);
-      if (raw === null || raw === '') return fallback;
+      if (raw === null || raw === '') {
+        return memoryStore[key] !== undefined ? memoryStore[key] : fallback;
+      }
       return JSON.parse(raw);
     } catch (e) {
       report('读取本地数据失败，已使用默认值（浏览器可能禁用了存储，或数据已损坏）');
-      return fallback;
+      return memoryStore[key] !== undefined ? memoryStore[key] : fallback;
     }
   }
 
   function writeJSON(key, value) {
+    memoryStore[key] = value;
+    var json;
     try {
-      if (!hasLocalStorage()) {
-        report('当前浏览器不可用本地存储：设置和历史不会保存，计算功能不受影响');
-        return false;
-      }
-      localStorage.setItem(key, JSON.stringify(value));
-      return true;
+      json = JSON.stringify(value);
     } catch (e) {
-      report('保存失败（存储空间不足或浏览器禁用了本地存储），计算仍可继续');
+      lastWritePersisted = false;
+      report('保存失败：数据无法序列化');
       return false;
     }
+    try {
+      if (!hasLocalStorage()) {
+        lastWritePersisted = false;
+        report('当前浏览器不可用本地存储：数据只在本次打开期间有效');
+        return true;
+      }
+      localStorage.setItem(key, json);
+      lastWritePersisted = true;
+      return true;
+    } catch (e) {
+      lastWritePersisted = false;
+      report('保存失败（存储空间不足或浏览器禁用了本地存储），数据只在本次打开期间有效');
+      return true;
+    }
   }
+
+  function getLastWritePersisted() { return lastWritePersisted; }
 
   function isPlainObject(v) {
     return !!v && typeof v === 'object' && !Array.isArray(v);
@@ -2663,13 +2689,14 @@ var Storage = (function() {
   }
 
   function clearHistory(key) {
+    delete memoryStore[key];
     try {
-      if (!hasLocalStorage()) return false;
+      if (!hasLocalStorage()) return true;
       localStorage.removeItem(key);
       return true;
     } catch (e) {
-      report('清除历史记录失败（浏览器禁用了本地存储）');
-      return false;
+      report('已清除本次会话的历史（浏览器禁用了本地存储，重启后不会保留）');
+      return true;
     }
   }
 
@@ -2688,13 +2715,14 @@ var Storage = (function() {
   }
 
   function resetSettings() {
+    delete memoryStore['app_settings'];
     try {
-      if (!hasLocalStorage()) return false;
+      if (!hasLocalStorage()) return true;
       localStorage.removeItem('app_settings');
       return true;
     } catch (e) {
-      report('恢复默认设置失败（浏览器禁用了本地存储）');
-      return false;
+      report('已恢复本次会话的默认设置（浏览器禁用了本地存储，重启后不会保留）');
+      return true;
     }
   }
 
@@ -2713,7 +2741,7 @@ var Storage = (function() {
     if (!writeJSON('custom_reagents', list)) {
       return { ok: false, error: '保存失败：浏览器无法写入本地存储' };
     }
-    return { ok: true };
+    return { ok: true, persisted: lastWritePersisted };
   }
 
   function removeCustomReagent(name) {
@@ -2754,6 +2782,7 @@ var Storage = (function() {
     }
     return {
       ok: true,
+      persisted: lastWritePersisted,
       settings: settings,
       counts: {
         customReagents: reagents.length,
@@ -2781,6 +2810,7 @@ var Storage = (function() {
     DEFAULT_SETTINGS: DEFAULT_SETTINGS, THEMES: THEMES,
     getCustomReagents: getCustomReagents, addCustomReagent: addCustomReagent, removeCustomReagent: removeCustomReagent,
     isAvailable: isAvailable, setErrorHandler: setErrorHandler, getLastError: getLastError,
+    getLastWritePersisted: getLastWritePersisted,
     exportData: exportData, importData: importData, parseImportText: parseImportText,
     MAX_HISTORY: MAX_HISTORY, HISTORY_KEYS: HISTORY_KEYS
   };
@@ -3146,7 +3176,7 @@ var MolePage = (function() {
     moleValue: '', moleUnit: 'mol',
     resultText: '', resultValue: '', formula: '', errorMsg: '', hintText: '', hasInteraction: false,
 
-    selectedCompoundIndex: -1, selectedCompoundName: '选择化合物',
+    selectedCompoundIndex: -1, selectedCompoundName: '选择化合物', selectedCompoundKey: '',
     prepMolarMass: '', prepConc: '', prepConcUnit: 'mol/L',
     prepVol: '', prepVolUnit: 'mL',
     prepResult: null, prepResultShown: false, prepMassDisplay: '', prepMassUnit: '', prepConcGLDisplay: '', prepError: '',
@@ -3179,6 +3209,7 @@ var MolePage = (function() {
         data.prepMolarMass = String(pending);
         data.selectedCompoundName = '来自试剂库';
         data.selectedCompoundIndex = -1;
+        data.selectedCompoundKey = '';
         data.prepResult = null;
         $('compound-sel-text').textContent = '来自试剂库';
         $('prep-molar-mass-display').textContent = String(pending);
@@ -3263,13 +3294,16 @@ var MolePage = (function() {
     });
 
     $('compound-select-row').addEventListener('click', function() {
-      UI.showObjPicker('选择化合物', PrepareCalc.COMPOUNDS, data.selectedCompoundIndex,
-        function(item, idx) { return String(PrepareCalc.COMPOUNDS.indexOf(item)); },
-        function(item) { return item.name + '  ' + item.formula; },
-        function(item) { return 'M = ' + item.molarMass + ' g/mol'; },
+      var options = getCompoundOptions();
+      UI.showObjPicker('选择化合物', options, data.selectedCompoundKey,
+        function(item) { return item.key; },
+        function(item) { return item.name + (item.formula ? '  ' + item.formula : ''); },
         function(item) {
-          var idx = PrepareCalc.COMPOUNDS.indexOf(item);
-          data.selectedCompoundIndex = idx;
+          return (item.custom ? '自定义试剂 · ' : '') + 'M = ' + item.molarMass + ' g/mol';
+        },
+        function(item) {
+          data.selectedCompoundKey = item.key;
+          data.selectedCompoundIndex = item.custom ? -1 : item.index;
           data.selectedCompoundName = item.name;
           data.prepMolarMass = String(item.molarMass);
           data.prepResult = null;
@@ -3504,6 +3538,7 @@ var MolePage = (function() {
       switchMode('B');
       data.selectedCompoundName = (typeof r.compound === 'string' && r.compound) ? r.compound : '历史记录';
       data.selectedCompoundIndex = -1;
+      data.selectedCompoundKey = '';
       data.prepMolarMass = (r.molarMass !== null && r.molarMass !== undefined) ? String(r.molarMass) : '';
       data.prepConc = (r.concValue !== null && r.concValue !== undefined) ? String(r.concValue) : '';
       data.prepConcUnit = pickUnit(r.concUnit, PrepareCalc.CONC_TO_GL, 'mol/L');
@@ -3652,6 +3687,7 @@ var MolePage = (function() {
       }
       data.prepMolarMass = String(v);
       data.selectedCompoundIndex = -1;
+      data.selectedCompoundKey = '';
       data.selectedCompoundName = '自定义';
       data.prepResult = null;
       $('compound-sel-text').textContent = '自定义';
@@ -3661,6 +3697,30 @@ var MolePage = (function() {
     }
     document.getElementById('manual-mass-cancel').addEventListener('click', close);
     document.getElementById('manual-mass-confirm').addEventListener('click', onConfirm);
+  }
+
+  function getCompoundOptions() {
+    var options = PrepareCalc.COMPOUNDS.map(function(c, i) {
+      return {
+        key: 'preset:' + i,
+        index: i,
+        name: c.name,
+        formula: c.formula,
+        molarMass: c.molarMass,
+        custom: false
+      };
+    });
+    Storage.getCustomReagents().forEach(function(r) {
+      options.push({
+        key: 'custom:' + r.name,
+        index: -1,
+        name: r.name,
+        formula: r.formula || '',
+        molarMass: r.molarMass,
+        custom: true
+      });
+    });
+    return options;
   }
 
   function pickUnit(value, allowedMap, fallback) {
@@ -4724,6 +4784,10 @@ var ReagentsPage = (function() {
       addReagent();
     });
 
+    $('reagent-export').addEventListener('click', function() {
+      SettingsPage.exportData();
+    });
+
     $('reagent-preset-list').addEventListener('click', function(e) {
       var item = e.target.closest('.reagent-item');
       if (!item) return;
@@ -4805,6 +4869,20 @@ var ReagentsPage = (function() {
     filteredCustom.forEach(function(r) {
       customEl.appendChild(buildReagentItem(r, true));
     });
+
+    updateStorageNote(customReagents.length);
+  }
+
+  function updateStorageNote(total) {
+    var el = $('reagent-storage-status');
+    if (!el) return;
+    if (Storage.isAvailable()) {
+      el.textContent = '本地存储可用：当前共 ' + total + ' 个自定义试剂，重新打开页面后仍会保留。';
+      el.className = 'privacy-note';
+    } else {
+      el.textContent = '⚠ 当前浏览器禁止本地存储：自定义试剂只在本次打开期间有效，请先导出备份。';
+      el.className = 'privacy-note warn';
+    }
   }
 
   function addReagent() {
@@ -4823,7 +4901,9 @@ var ReagentsPage = (function() {
     var res = Storage.addCustomReagent({ name: name, formula: '', molarMass: mass });
     if (!res.ok) { UI.showToast(res.error || '添加失败'); return; }
 
-    UI.showToast('已添加');
+    UI.showToast(res.persisted === false
+      ? '已添加（仅本次打开有效：浏览器禁止本地存储）'
+      : '已添加，可在「溶液配制」的化合物中选择');
     newName = '';
     newMass = '';
     $('reagent-name-input').value = '';
@@ -5006,7 +5086,8 @@ var SettingsPage = (function() {
         loadSettings();
         applyTheme(settings.theme);
         UI.showToast('已导入 ' + res.counts.customReagents + ' 个自定义试剂、' +
-          (res.counts.mole + res.counts.mix + res.counts.buffer) + ' 条历史记录');
+          (res.counts.mole + res.counts.mix + res.counts.buffer) + ' 条历史记录' +
+          (res.persisted === false ? '（仅本次打开有效）' : ''));
       });
     };
     reader.onerror = function() {
@@ -5062,7 +5143,7 @@ var SettingsPage = (function() {
 
   function $(id) { return document.getElementById(id); }
 
-  return { init: init, onShow: onShow };
+  return { init: init, onShow: onShow, exportData: exportData };
 })();
 </script>
 

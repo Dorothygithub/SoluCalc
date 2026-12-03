@@ -51,6 +51,61 @@ test('默认单位设置会同步到输入行标签', function() {
   assert.equal(env3.document.getElementById('prep-conc-unit').textContent, 'mol/L');
 });
 
+test('溶液配制: 化合物选择器包含自定义试剂并可选中', function() {
+  const env = load({
+    all: true,
+    seed: {
+      custom_reagents: JSON.stringify([{ name: '自定义酶', formula: '', molarMass: 123.4 }])
+    }
+  });
+  env.sandbox.MolePage.init();
+
+  let captured = null;
+  env.sandbox.UI.showObjPicker = function(title, items, current, keyFn, nameFn, detailFn, onSelect) {
+    captured = { title: title, items: items, onSelect: onSelect };
+  };
+  env.document.getElementById('compound-select-row').dispatch('click');
+
+  assert.ok(captured, '应打开化合物选择器');
+  const custom = captured.items.filter(function(i) { return i.custom; });
+  assert.equal(custom.length, 1);
+  assert.equal(custom[0].name, '自定义酶');
+  assert.equal(custom[0].molarMass, 123.4);
+
+  captured.onSelect(custom[0]);
+  assert.equal(env.document.getElementById('compound-sel-text').textContent, '自定义酶');
+  assert.equal(env.document.getElementById('prep-molar-mass-display').textContent, '123.4');
+});
+
+test('溶液配制: 新添加的自定义试剂立即出现在选择器中', function() {
+  const env = load({ all: true });
+  env.sandbox.Storage.addCustomReagent({ name: '新试剂A', molarMass: 200 });
+
+  let captured = null;
+  env.sandbox.UI.showObjPicker = function(title, items, current, keyFn, nameFn, detailFn, onSelect) {
+    captured = { items: items };
+  };
+  env.sandbox.MolePage.init();
+  env.document.getElementById('compound-select-row').dispatch('click');
+
+  assert.ok(captured.items.some(function(i) { return i.custom && i.name === '新试剂A'; }));
+});
+
+test('持久化: 自定义试剂写入后重新打开仍存在', function() {
+  const first = load({ all: true });
+  first.sandbox.Storage.addCustomReagent({ name: '跨会话试剂', molarMass: 321 });
+  assert.ok(first.localStorage._data.has('custom_reagents'), '应写入 localStorage');
+
+  const reopened = load({
+    all: true,
+    seed: { custom_reagents: first.localStorage.getItem('custom_reagents') }
+  });
+  const list = reopened.sandbox.Storage.getCustomReagents();
+  assert.equal(list.length, 1);
+  assert.equal(list[0].name, '跨会话试剂');
+  assert.equal(list[0].molarMass, 321);
+});
+
 test('试剂库: 自定义试剂名以文本渲染，不进入 innerHTML/属性/标签', function() {
   const env = load({
     all: true,
