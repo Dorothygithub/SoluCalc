@@ -4757,13 +4757,16 @@ var ReagentsPage = (function() {
   var newName = '';
   var newMass = '';
   var addError = '';
+  var storageAvailable = null;
 
   function init() {
+    storageAvailable = Storage.isAvailable();
     bindEvents();
     refreshList();
   }
 
   function onShow() {
+    storageAvailable = Storage.isAvailable();
     refreshList();
   }
 
@@ -4876,7 +4879,8 @@ var ReagentsPage = (function() {
   function updateStorageNote(total) {
     var el = $('reagent-storage-status');
     if (!el) return;
-    if (Storage.isAvailable()) {
+    if (storageAvailable === null) storageAvailable = Storage.isAvailable();
+    if (storageAvailable) {
       el.textContent = '本地存储可用：当前共 ' + total + ' 个自定义试剂，重新打开页面后仍会保留。';
       el.className = 'privacy-note';
     } else {
