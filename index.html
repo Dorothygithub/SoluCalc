@@ -701,6 +701,22 @@ body {
 }
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
+.picker-search { margin-bottom: 8px; }
+.picker-search input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 16px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  outline: none;
+}
+.picker-search input:focus {
+  border-color: var(--primary);
+  background: var(--card-bg);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
 .picker-title {
   text-align: center;
   font-size: 16px;
@@ -1437,113 +1453,68 @@ input, button, .unit-picker, .quick-chip, .option-chip, .tab-item,
       </div>
     </div>
 
-    <!-- ==================== 培养基与抗生素页 ==================== -->
-    <div class="page-content" data-page="media">
-      <div class="mode-tabs">
-        <div class="mode-tab media-mode-tab active" data-mode="medium">培养基</div>
-        <div class="mode-tab media-mode-tab" data-mode="antibiotic">抗生素储备液</div>
+    <!-- ==================== 抗生素页 ==================== -->
+    <div class="page-content" data-page="antibiotic">
+      <div class="card">
+        <div class="card-title">抗生素</div>
+        <div class="buffer-select-row" id="antibiotic-select-row">
+          <span class="sel-text" id="antibiotic-sel-text">氨苄青霉素 (Amp)</span>
+          <span class="sel-arrow">▼</span>
+        </div>
+        <div class="helper-text" id="antibiotic-desc"></div>
       </div>
 
-      <!-- 培养基 -->
-      <div id="media-section-medium">
-        <div class="card">
-          <div class="card-title">培养基</div>
-          <div class="buffer-select-row" id="medium-select-row">
-            <span class="sel-text" id="medium-sel-text">LB 液体培养基</span>
-            <span class="sel-arrow">▼</span>
-          </div>
-          <div class="helper-text" id="medium-desc"></div>
+      <div class="card">
+        <div class="card-title">储备液</div>
+        <div class="input-row" style="margin-bottom:6px">
+          <input type="number" id="antibiotic-stock-conc" placeholder="储备液浓度"/>
+          <span class="unit-fixed">mg/mL</span>
         </div>
-
-        <div class="card">
-          <div class="card-title">配制体积</div>
-          <div class="input-row">
-            <input type="number" id="medium-vol" placeholder="输入体积"/>
-            <span class="unit-picker" id="medium-vol-unit">mL</span>
-          </div>
-          <div class="quick-options" id="medium-vol-quick"></div>
+        <div class="input-row">
+          <input type="number" id="antibiotic-stock-vol" placeholder="配制体积"/>
+          <span class="unit-fixed">mL</span>
         </div>
-
-        <div class="card">
-          <div class="card-title">状态</div>
-          <div class="quick-options" id="medium-state">
-            <span class="quick-chip active" data-value="liquid">液体</span>
-            <span class="quick-chip" data-value="solid">固体（加琼脂）</span>
-          </div>
-        </div>
-
-        <div class="result-area" id="medium-result" style="display:none">
-          <div id="medium-components"></div>
-          <div class="result-formula" id="medium-total"></div>
-          <div class="result-caveat" id="medium-note"></div>
-          <div class="result-hint" id="medium-copy">点击复制配方</div>
-        </div>
-        <div class="error-msg" id="medium-error" style="display:none"></div>
+        <div class="helper-text">称取质量 = 储备液浓度 × 配制体积</div>
       </div>
 
-      <!-- 抗生素 -->
-      <div id="media-section-antibiotic" style="display:none">
-        <div class="card">
-          <div class="card-title">抗生素</div>
-          <div class="buffer-select-row" id="antibiotic-select-row">
-            <span class="sel-text" id="antibiotic-sel-text">氨苄青霉素 (Amp)</span>
-            <span class="sel-arrow">▼</span>
-          </div>
-          <div class="helper-text" id="antibiotic-desc"></div>
+      <div class="card">
+        <div class="card-title">加入培养基</div>
+        <div class="input-row" style="margin-bottom:6px">
+          <input type="number" id="antibiotic-working" placeholder="工作浓度"/>
+          <span class="unit-fixed">μg/mL</span>
         </div>
-
-        <div class="card">
-          <div class="card-title">储备液</div>
-          <div class="input-row" style="margin-bottom:6px">
-            <input type="number" id="antibiotic-stock-conc" placeholder="储备液浓度"/>
-            <span class="unit-fixed">mg/mL</span>
-          </div>
-          <div class="input-row">
-            <input type="number" id="antibiotic-stock-vol" placeholder="配制体积"/>
-            <span class="unit-fixed">mL</span>
-          </div>
-          <div class="helper-text">称取质量 = 储备液浓度 × 配制体积</div>
+        <div class="input-row">
+          <input type="number" id="antibiotic-medium-vol" placeholder="培养基体积"/>
+          <span class="unit-picker" id="antibiotic-medium-unit">mL</span>
         </div>
-
-        <div class="card">
-          <div class="card-title">加入培养基</div>
-          <div class="input-row" style="margin-bottom:6px">
-            <input type="number" id="antibiotic-working" placeholder="工作浓度"/>
-            <span class="unit-fixed">μg/mL</span>
-          </div>
-          <div class="input-row">
-            <input type="number" id="antibiotic-medium-vol" placeholder="培养基体积"/>
-            <span class="unit-picker" id="antibiotic-medium-unit">mL</span>
-          </div>
-        </div>
-
-        <div class="result-area" id="antibiotic-result" style="display:none">
-          <div class="result-row">
-            <span class="r-label">称取质量</span>
-            <span class="r-value" id="ab-mass"></span>
-          </div>
-          <div class="result-row">
-            <span class="r-label">加入培养基的体积</span>
-            <span class="r-value" id="ab-add"></span>
-          </div>
-          <div class="result-row">
-            <span class="r-label">每 100 mL 培养基</span>
-            <span class="r-value" id="ab-per100"></span>
-          </div>
-          <div class="result-row">
-            <span class="r-label">溶剂 / 除菌</span>
-            <span class="r-value" id="ab-solvent"></span>
-          </div>
-          <div class="result-row">
-            <span class="r-label">保存</span>
-            <span class="r-value" id="ab-storage"></span>
-          </div>
-          <div class="result-formula" id="ab-formula"></div>
-          <div class="result-caveat" id="ab-note"></div>
-          <div class="result-hint" id="antibiotic-copy">点击复制结果</div>
-        </div>
-        <div class="error-msg" id="antibiotic-error" style="display:none"></div>
       </div>
+
+      <div class="result-area" id="antibiotic-result" style="display:none">
+        <div class="result-row">
+          <span class="r-label">称取质量</span>
+          <span class="r-value" id="ab-mass"></span>
+        </div>
+        <div class="result-row">
+          <span class="r-label">加入培养基的体积</span>
+          <span class="r-value" id="ab-add"></span>
+        </div>
+        <div class="result-row">
+          <span class="r-label">每 100 mL 培养基</span>
+          <span class="r-value" id="ab-per100"></span>
+        </div>
+        <div class="result-row">
+          <span class="r-label">溶剂 / 除菌</span>
+          <span class="r-value" id="ab-solvent"></span>
+        </div>
+        <div class="result-row">
+          <span class="r-label">保存</span>
+          <span class="r-value" id="ab-storage"></span>
+        </div>
+        <div class="result-formula" id="ab-formula"></div>
+        <div class="result-caveat" id="ab-note"></div>
+        <div class="result-hint" id="antibiotic-copy">点击复制结果</div>
+      </div>
+      <div class="error-msg" id="antibiotic-error" style="display:none"></div>
     </div>
 
     <!-- ==================== 试剂数据页 ==================== -->
@@ -1640,8 +1611,8 @@ input, button, .unit-picker, .quick-chip, .option-chip, .tab-item,
       <span class="tab-text">缓冲液</span>
     </div>
     <div class="tab-item" data-index="3">
-      <span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1.4"/><circle cx="14.5" cy="13.5" r="1.1"/><circle cx="13" cy="9" r="0.8"/></svg></span>
-      <span class="tab-text">培养基</span>
+      <span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3h3M12 3v6l5 8.5a2 2 0 0 1-1.7 3H8.7a2 2 0 0 1-1.7-3L12 9"/><line x1="8.5" y1="14" x2="15.5" y2="14"/></svg></span>
+      <span class="tab-text">抗生素</span>
     </div>
     <div class="tab-item" data-index="4">
       <span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
@@ -2056,6 +2027,66 @@ var BufferCalc = (function() {
         equimolar: 'MES 酸 : MES 钠盐 = 1 : 1'
       },
       notes: []
+    },
+    {
+      name: 'MOPS', pKa: 7.20, range: '6.5 - 7.9', defaultStart: 'base',
+      modeB: true, pair: 'MOPS / MOPS⁻',
+      startSpecies: {
+        acid: '全 HA：MOPS 游离酸',
+        base: '全 A⁻：MOPS 钠盐',
+        equimolar: 'MOPS 酸 : MOPS 钠盐 = 1 : 1'
+      },
+      notes: ['Good 缓冲液，pKa 温度系数约 −0.006 /°C；对多数细胞培养较温和。']
+    },
+    {
+      name: 'PIPES', pKa: 6.76, range: '6.1 - 7.5', defaultStart: 'base',
+      modeB: true, pair: 'PIPES / PIPES²⁻',
+      startSpecies: {
+        acid: '全 HA：PIPES 游离酸',
+        base: '全 A⁻：PIPES 二钠盐',
+        equimolar: 'PIPES 酸 : PIPES 二钠 = 1 : 1'
+      },
+      notes: ['pKa 温度系数约 −0.0085 /°C。']
+    },
+    {
+      name: 'BES', pKa: 7.09, range: '6.4 - 7.8', defaultStart: 'base',
+      modeB: true, pair: 'BES / BES⁻',
+      startSpecies: {
+        acid: '全 HA：BES 游离酸',
+        base: '全 A⁻：BES 钠盐',
+        equimolar: 'BES 酸 : BES 钠盐 = 1 : 1'
+      },
+      notes: ['pKa 温度系数约 −0.016 /°C。']
+    },
+    {
+      name: 'Tricine', pKa: 8.05, range: '7.4 - 8.8', defaultStart: 'base',
+      modeB: true, pair: 'Tricine / Tricine⁻',
+      startSpecies: {
+        acid: '全 HA：Tricine 游离酸',
+        base: '全 A⁻：Tricine 钠盐',
+        equimolar: 'Tricine 酸 : Tricine 钠盐 = 1 : 1'
+      },
+      notes: ['pKa 温度系数约 −0.021 /°C。']
+    },
+    {
+      name: 'CHES', pKa: 9.50, range: '8.6 - 10.0', defaultStart: 'base',
+      modeB: true, pair: 'CHES / CHES⁻',
+      startSpecies: {
+        acid: '全 HA：CHES 游离酸',
+        base: '全 A⁻：CHES 钠盐',
+        equimolar: 'CHES 酸 : CHES 钠盐 = 1 : 1'
+      },
+      notes: ['pKa 温度系数约 −0.011 /°C。']
+    },
+    {
+      name: 'CAPS', pKa: 10.40, range: '9.7 - 11.1', defaultStart: 'base',
+      modeB: true, pair: 'CAPS / CAPS⁻',
+      startSpecies: {
+        acid: '全 HA：CAPS 游离酸',
+        base: '全 A⁻：CAPS 钠盐',
+        equimolar: 'CAPS 酸 : CAPS 钠盐 = 1 : 1'
+      },
+      notes: ['pKa 温度系数约 −0.032 /°C；高 pH 下需注意 CO₂ 吸收。']
     }
   ];
 
@@ -2592,109 +2623,12 @@ var PrepareCalc = (function() {
 
 <script data-test="core">
 /**
- * 培养基与抗生素储备液计算
+ * 抗生素储备液计算
  *
- * 培养基配方为常见实验室配方，单位为 g/L 或 mL/L；固体培养基额外加入琼脂。
- * 抗生素按“储备液浓度 × 配制体积 = 称取质量”，再按工作浓度折算加入量。
+ * 按“储备液浓度 × 配制体积 = 称取质量”，再按工作浓度折算加入量。
  * 所有数值都需结合菌株、培养基和实验室 SOP 调整。
  */
-var MediaCalc = (function() {
-
-  var MEDIA = [
-    {
-      key: 'lb', name: 'LB 液体培养基', desc: '大肠杆菌等常规细菌，富营养',
-      components: [
-        { name: '胰蛋白胨', amount: 10, unit: 'g/L' },
-        { name: '酵母提取物', amount: 5, unit: 'g/L' },
-        { name: 'NaCl', amount: 10, unit: 'g/L' }
-      ],
-      agar: 15,
-      note: '121 °C 20 min 高压灭菌；固体培养基加 15 g/L 琼脂。'
-    },
-    {
-      key: '2yt', name: '2×YT 培养基', desc: '高密度培养，营养更丰富',
-      components: [
-        { name: '胰蛋白胨', amount: 16, unit: 'g/L' },
-        { name: '酵母提取物', amount: 10, unit: 'g/L' },
-        { name: 'NaCl', amount: 5, unit: 'g/L' }
-      ],
-      agar: 15,
-      note: '121 °C 20 min 高压灭菌；固体加 15 g/L 琼脂。'
-    },
-    {
-      key: 'tb', name: 'TB (Terrific Broth)', desc: '高密度大肠杆菌培养',
-      components: [
-        { name: '胰蛋白胨', amount: 12, unit: 'g/L' },
-        { name: '酵母提取物', amount: 24, unit: 'g/L' },
-        { name: '甘油', amount: 4, unit: 'mL/L' },
-        { name: 'K₂HPO₄', amount: 9.4, unit: 'g/L' },
-        { name: 'KH₂PO₄', amount: 2.2, unit: 'g/L' }
-      ],
-      agar: 15,
-      note: '磷酸盐与甘油先溶解后再定容；121 °C 20 min。固体加 15 g/L 琼脂。'
-    },
-    {
-      key: 'ypd', name: 'YPD 培养基', desc: '酵母/真菌常规培养',
-      components: [
-        { name: '酵母提取物', amount: 10, unit: 'g/L' },
-        { name: '蛋白胨', amount: 20, unit: 'g/L' },
-        { name: '葡萄糖', amount: 20, unit: 'g/L' }
-      ],
-      agar: 20,
-      note: '葡萄糖可单独 115 °C 15 min 或过滤除菌后加入，减少焦化；固体加 20 g/L 琼脂。'
-    },
-    {
-      key: 'tsb', name: 'TSB / TSA', desc: '通用细菌液体/固体培养基',
-      components: [
-        { name: '胰酪大豆胨培养基干粉', amount: 30, unit: 'g/L' }
-      ],
-      agar: 15,
-      note: '按产品标签称量；TSA 固体加 15 g/L 琼脂。121 °C 15–20 min。'
-    },
-    {
-      key: 'isp2', name: 'ISP2 (酵母麦芽)', desc: '放线菌/链霉菌常用',
-      components: [
-        { name: '酵母提取物', amount: 4, unit: 'g/L' },
-        { name: '麦芽提取物', amount: 10, unit: 'g/L' },
-        { name: '葡萄糖', amount: 4, unit: 'g/L' }
-      ],
-      agar: 20,
-      note: 'pH 7.2；121 °C 20 min。固体加 20 g/L 琼脂。'
-    },
-    {
-      key: 'ms', name: 'MS / SFM (甘露醇大豆)', desc: '链霉菌产孢与形态观察',
-      components: [
-        { name: '甘露醇', amount: 20, unit: 'g/L' },
-        { name: '大豆粉', amount: 20, unit: 'g/L' }
-      ],
-      agar: 20,
-      note: '大豆粉先浸泡/均质，121 °C 20 min；固体加 20 g/L 琼脂。'
-    },
-    {
-      key: 'm9', name: 'M9 基础盐培养基', desc: '大肠杆菌最小培养基',
-      components: [
-        { name: 'Na₂HPO₄', amount: 6, unit: 'g/L' },
-        { name: 'KH₂PO₄', amount: 3, unit: 'g/L' },
-        { name: 'NaCl', amount: 0.5, unit: 'g/L' },
-        { name: 'NH₄Cl', amount: 1, unit: 'g/L' },
-        { name: 'MgSO₄·7H₂O', amount: 0.246, unit: 'g/L' },
-        { name: 'CaCl₂', amount: 0.011, unit: 'g/L' },
-        { name: '葡萄糖', amount: 4, unit: 'g/L' }
-      ],
-      agar: 15,
-      note: 'MgSO₄、CaCl₂ 和葡萄糖建议配成单独无菌母液后加入；固体加 15 g/L 琼脂。'
-    },
-    {
-      key: 'na', name: '营养琼脂 (NA)', desc: '常规细菌计数/培养',
-      components: [
-        { name: '蛋白胨', amount: 5, unit: 'g/L' },
-        { name: '牛肉浸膏', amount: 3, unit: 'g/L' },
-        { name: 'NaCl', amount: 5, unit: 'g/L' }
-      ],
-      agar: 15,
-      note: '121 °C 20 min；固体加 15 g/L 琼脂。'
-    }
-  ];
+var AntibioticCalc = (function() {
 
   var ANTIBIOTICS = [
     {
@@ -2759,13 +2693,6 @@ var MediaCalc = (function() {
     }
   ];
 
-  function getMedium(key) {
-    for (var i = 0; i < MEDIA.length; i++) {
-      if (MEDIA[i].key === key) return MEDIA[i];
-    }
-    return null;
-  }
-
   function getAntibiotic(key) {
     for (var i = 0; i < ANTIBIOTICS.length; i++) {
       if (ANTIBIOTICS[i].key === key) return ANTIBIOTICS[i];
@@ -2779,49 +2706,6 @@ var MediaCalc = (function() {
     if (unit === 'L') return v;
     if (unit === 'mL') return v / 1000;
     return NaN;
-  }
-
-  function calculateMedium(params) {
-    var medium = getMedium(params.mediumKey);
-    if (!medium) return { error: '请选择培养基' };
-    var volL = toLiter(params.volume, params.volumeUnit || 'mL');
-    if (isNaN(volL)) return { error: '配制体积必须大于 0' };
-    if (volL > 1000) return { error: '配制体积过大，请检查单位' };
-
-    var solid = !!params.solid;
-    var components = [];
-    medium.components.forEach(function(c) {
-      components.push({
-        name: c.name,
-        amount: c.amount,
-        unit: c.unit,
-        required: c.amount * volL
-      });
-    });
-
-    var warnings = [];
-    if (solid) {
-      if (medium.agar > 0) {
-        components.push({
-          name: '琼脂',
-          amount: medium.agar,
-          unit: 'g/L',
-          required: medium.agar * volL
-        });
-      } else {
-        warnings.push('该培养基没有预设琼脂用量，请按需要另行添加。');
-      }
-    }
-
-    return {
-      error: null,
-      medium: medium,
-      volumeL: volL,
-      solid: solid,
-      components: components,
-      warnings: warnings,
-      note: medium.note
-    };
   }
 
   function calculateAntibiotic(params) {
@@ -2874,11 +2758,8 @@ var MediaCalc = (function() {
   }
 
   return {
-    MEDIA: MEDIA,
     ANTIBIOTICS: ANTIBIOTICS,
-    getMedium: getMedium,
     getAntibiotic: getAntibiotic,
-    calculateMedium: calculateMedium,
     calculateAntibiotic: calculateAntibiotic
   };
 })();
@@ -2897,6 +2778,8 @@ var MediaCalc = (function() {
 var Storage = (function() {
   var MAX_HISTORY = 10;
   var MAX_CUSTOM = 200;
+  var MAX_CUSTOM_BUFFERS = 100;
+  var BUFFER_START_MODES = ['base', 'acid', 'equimolar'];
   var HISTORY_KEYS = ['hist_mole', 'hist_mix', 'hist_buffer'];
 
   var DEFAULT_SETTINGS = {
@@ -3137,6 +3020,58 @@ var Storage = (function() {
     return normalizeReagents(readJSON('custom_reagents', []));
   }
 
+  function normalizeBuffer(b) {
+    if (!isPlainObject(b)) return null;
+    var name = typeof b.name === 'string' ? b.name.trim().replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 40) : '';
+    var pKa = Units.parseNumber(b.pKa);
+    if (!name || isNaN(pKa) || pKa < 0 || pKa > 14) return null;
+    var range = typeof b.range === 'string' ? b.range.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 40) : '';
+    var start = BUFFER_START_MODES.indexOf(b.defaultStart) >= 0 ? b.defaultStart : 'equimolar';
+    return { name: name, pKa: pKa, range: range, defaultStart: start };
+  }
+
+  function normalizeBuffers(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    var seen = {};
+    var limit = Math.min(list.length, 1000);
+    for (var i = 0; i < limit && out.length < MAX_CUSTOM_BUFFERS; i++) {
+      var b = normalizeBuffer(list[i]);
+      if (b && !seen[b.name]) {
+        seen[b.name] = true;
+        out.push(b);
+      }
+    }
+    return out;
+  }
+
+  function getCustomBuffers() {
+    return normalizeBuffers(readJSON('custom_buffers', []));
+  }
+
+  function addCustomBuffer(buffer) {
+    var b = normalizeBuffer(buffer);
+    if (!b) return { ok: false, error: '缓冲对名称或 pKa 无效' };
+    var list = getCustomBuffers();
+    if (list.some(function(x) { return x.name === b.name; })) {
+      return { ok: false, error: '已存在同名缓冲对' };
+    }
+    if (list.length >= MAX_CUSTOM_BUFFERS) {
+      return { ok: false, error: '自定义缓冲对数量已达上限' };
+    }
+    list.push(b);
+    if (!writeJSON('custom_buffers', list)) {
+      return { ok: false, error: '保存失败：浏览器无法写入本地存储' };
+    }
+    return { ok: true, persisted: lastWritePersisted, buffer: b };
+  }
+
+  function removeCustomBuffer(name) {
+    var list = getCustomBuffers();
+    var next = list.filter(function(b) { return b.name !== name; });
+    return writeJSON('custom_buffers', next);
+  }
+
   function addCustomReagent(reagent) {
     var r = normalizeReagent(reagent);
     if (!r) return { ok: false, error: '试剂名称或摩尔质量无效' };
@@ -3166,6 +3101,7 @@ var Storage = (function() {
       exportedAt: new Date().toISOString(),
       settings: getSettings(),
       customReagents: getCustomReagents(),
+      customBuffers: getCustomBuffers(),
       history: history
     };
   }
@@ -3177,12 +3113,14 @@ var Storage = (function() {
 
     var settings = normalizeSettings(raw.settings || {});
     var reagents = normalizeReagents(raw.customReagents || []);
+    var buffers = normalizeBuffers(raw.customBuffers || []);
     var history = {};
     var srcHistory = isPlainObject(raw.history) ? raw.history : {};
     HISTORY_KEYS.forEach(function(k) { history[k] = normalizeHistory(srcHistory[k]); });
 
     var ok = writeJSON('app_settings', settings);
     ok = writeJSON('custom_reagents', reagents) && ok;
+    ok = writeJSON('custom_buffers', buffers) && ok;
     HISTORY_KEYS.forEach(function(k) { ok = writeJSON(k, history[k]) && ok; });
     if (!ok) {
       return { ok: false, error: '写入本地存储失败（空间不足或被禁用），部分数据可能未导入' };
@@ -3193,6 +3131,7 @@ var Storage = (function() {
       settings: settings,
       counts: {
         customReagents: reagents.length,
+        customBuffers: buffers.length,
         mole: history.hist_mole.length,
         mix: history.hist_mix.length,
         buffer: history.hist_buffer.length
@@ -3216,6 +3155,7 @@ var Storage = (function() {
     getSettings: getSettings, saveSettings: saveSettings, resetSettings: resetSettings,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS, THEMES: THEMES,
     getCustomReagents: getCustomReagents, addCustomReagent: addCustomReagent, removeCustomReagent: removeCustomReagent,
+    getCustomBuffers: getCustomBuffers, addCustomBuffer: addCustomBuffer, removeCustomBuffer: removeCustomBuffer,
     isAvailable: isAvailable, setErrorHandler: setErrorHandler, getLastError: getLastError,
     getLastWritePersisted: getLastWritePersisted,
     exportData: exportData, importData: importData, parseImportText: parseImportText,
@@ -3529,6 +3469,89 @@ var UI = (function() {
     mask.addEventListener('click', onMask);
   }
 
+  /**
+   * 可搜索选择器：输入关键字过滤；搜不到时可调用 options.onAdd 添加自定义项。
+   */
+  function showSearchPicker(title, items, currentKey, keyField, nameField, detailField, onSelect, options) {
+    options = options || {};
+    var mask = _createMask(
+      '<div class="picker-panel">' +
+        '<div class="picker-title" id="picker-title"></div>' +
+        '<div class="picker-search"><input type="search" id="picker-search-input" placeholder="输入名称搜索" autocomplete="off" autocapitalize="off" spellcheck="false"/></div>' +
+        '<div id="picker-list"></div>' +
+        '<button class="btn btn-outline" id="picker-add" style="margin-top:8px;width:100%"></button>' +
+        '<button class="btn btn-outline" style="margin-top:8px;width:100%" id="picker-cancel">取消</button>' +
+      '</div>'
+    );
+
+    document.getElementById('picker-title').textContent = title;
+    var listEl = document.getElementById('picker-list');
+    var input = document.getElementById('picker-search-input');
+    var addBtn = document.getElementById('picker-add');
+    addBtn.textContent = options.addLabel || '没有找到？添加自定义项';
+    if (typeof options.onAdd !== 'function') addBtn.style.display = 'none';
+
+    function close() {
+      mask.style.display = 'none';
+      if (typeof mask._unfix === 'function') mask._unfix();
+      document.getElementById('picker-cancel').removeEventListener('click', close);
+      mask.removeEventListener('click', onMask);
+    }
+    function onMask(e) {
+      if (e.target === mask) close();
+    }
+
+    function detailText(item) {
+      if (typeof detailField === 'function') return detailField(item) || '';
+      return detailField ? (item[detailField] || '') : '';
+    }
+
+    function render() {
+      var q = input.value.trim().toLowerCase();
+      Dom.clear(listEl);
+      var matches = items.filter(function(item) {
+        if (!q) return true;
+        var hay = String(nameField(item) || '') + ' ' + String(detailText(item));
+        return hay.toLowerCase().indexOf(q) >= 0;
+      });
+      if (!matches.length) {
+        listEl.appendChild(Dom.el('div', 'empty-hint', '没有匹配项，可点下方添加'));
+        return;
+      }
+      matches.forEach(function(item) {
+        var key = keyField(item);
+        var div = Dom.el('div', 'picker-item');
+        if (key === currentKey) div.classList.add('active');
+        div.appendChild(Dom.el('div', 'pb-name', nameField(item)));
+        var detail = detailText(item);
+        if (detail) div.appendChild(Dom.el('div', 'pb-detail', detail));
+        div.addEventListener('click', function() {
+          mask.style.display = 'none';
+          if (typeof mask._unfix === 'function') mask._unfix();
+          if (onSelect) onSelect(item, key);
+        });
+        listEl.appendChild(div);
+      });
+    }
+
+    input.addEventListener('input', render);
+    addBtn.addEventListener('click', function() {
+      if (typeof options.onAdd !== 'function') return;
+      options.onAdd(input.value.trim(), close);
+    });
+    document.getElementById('picker-cancel').addEventListener('click', close);
+    mask.addEventListener('click', onMask);
+
+    render();
+    mask.style.display = 'flex';
+    var unfix = fitMaskToViewport(mask);
+    mask._unfix = unfix;
+    setTimeout(function() {
+      input.focus();
+      if (input.scrollIntoView) input.scrollIntoView({ block: 'center' });
+    }, 80);
+  }
+
   function copyToClipboard(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function() {
@@ -3564,6 +3587,7 @@ var UI = (function() {
     showModal: showModal,
     showPicker: showPicker,
     showObjPicker: showObjPicker,
+    showSearchPicker: showSearchPicker,
     copyToClipboard: copyToClipboard,
     fitMaskToViewport: fitMaskToViewport,
     revealAboveTabBar: revealAboveTabBar
@@ -3702,22 +3726,19 @@ var MolePage = (function() {
 
     $('compound-select-row').addEventListener('click', function() {
       var options = getCompoundOptions();
-      UI.showObjPicker('选择化合物', options, data.selectedCompoundKey,
+      UI.showSearchPicker('选择化合物', options, data.selectedCompoundKey,
         function(item) { return item.key; },
         function(item) { return item.name + (item.formula ? '  ' + item.formula : ''); },
         function(item) {
           return (item.custom ? '自定义试剂 · ' : '') + 'M = ' + item.molarMass + ' g/mol';
         },
-        function(item) {
-          data.selectedCompoundKey = item.key;
-          data.selectedCompoundIndex = item.custom ? -1 : item.index;
-          data.selectedCompoundName = item.name;
-          data.prepMolarMass = String(item.molarMass);
-          data.prepResult = null;
-          $('compound-sel-text').textContent = item.name;
-          $('prep-molar-mass-display').textContent = item.molarMass;
-          $('prep-molar-mass-row').style.display = 'block';
-          doPrepCalc();
+        applyCompound,
+        {
+          addLabel: '没有找到？添加自定义试剂',
+          onAdd: function(query, close) {
+            close();
+            showAddCompoundModal(query);
+          }
         }
       );
     });
@@ -4130,6 +4151,91 @@ var MolePage = (function() {
     return options;
   }
 
+  function applyCompound(item) {
+    data.selectedCompoundKey = item.key;
+    data.selectedCompoundIndex = item.custom ? -1 : item.index;
+    data.selectedCompoundName = item.name;
+    data.prepMolarMass = String(item.molarMass);
+    data.prepResult = null;
+    $('compound-sel-text').textContent = item.name;
+    $('prep-molar-mass-display').textContent = item.molarMass;
+    $('prep-molar-mass-row').style.display = 'block';
+    doPrepCalc();
+  }
+
+  function showAddCompoundModal(prefillName) {
+    var oldMask = document.getElementById('picker-mask');
+    if (oldMask) {
+      if (typeof oldMask._unfix === 'function') oldMask._unfix();
+      oldMask.remove();
+    }
+    var mask = document.createElement('div');
+    mask.id = 'picker-mask';
+    mask.className = 'picker-mask';
+
+    var panel = Dom.el('div', 'picker-panel');
+    panel.appendChild(Dom.el('div', 'picker-title', '添加自定义试剂'));
+
+    var nameRow = Dom.el('div', 'pka-input-row');
+    var nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.id = 'add-compound-name';
+    nameInput.placeholder = '试剂名称';
+    nameInput.maxLength = 40;
+    nameInput.value = prefillName || '';
+    nameRow.appendChild(nameInput);
+    panel.appendChild(nameRow);
+
+    var massRow = Dom.el('div', 'pka-input-row');
+    var massInput = document.createElement('input');
+    massInput.type = 'number';
+    massInput.id = 'add-compound-mass';
+    massInput.placeholder = '摩尔质量 (g/mol)';
+    massInput.setAttribute('inputmode', 'decimal');
+    massRow.appendChild(massInput);
+    panel.appendChild(massRow);
+
+    var btnRow = Dom.el('div', 'pka-btn-row');
+    var cancelBtn = Dom.el('button', 'btn btn-outline', '取消');
+    var confirmBtn = Dom.el('button', 'btn btn-primary', '添加并选择');
+    btnRow.appendChild(cancelBtn);
+    btnRow.appendChild(confirmBtn);
+    panel.appendChild(btnRow);
+    mask.appendChild(panel);
+    document.body.appendChild(mask);
+    mask.style.display = 'flex';
+    var unfix = UI.fitMaskToViewport(mask);
+    mask._unfix = unfix;
+
+    function close() {
+      mask.style.display = 'none';
+      unfix();
+    }
+    function onConfirm() {
+      var name = (nameInput.value || '').trim().replace(/[\u0000-\u001f\u007f]/g, '');
+      var mass = Units.parseNumber(massInput.value);
+      if (!name) { UI.showToast('请输入试剂名称'); return; }
+      if (name.length > 40) { UI.showToast('试剂名称不能超过 40 个字符'); return; }
+      if (isNaN(mass) || mass <= 0 || mass > 1e6) { UI.showToast('请输入有效的摩尔质量'); return; }
+      var existsPreset = PrepareCalc.COMPOUNDS.some(function(c) { return c.name === name; });
+      if (existsPreset) { UI.showToast('已存在同名试剂'); return; }
+      var res = Storage.addCustomReagent({ name: name, formula: '', molarMass: mass });
+      if (!res.ok) { UI.showToast(res.error || '添加失败'); return; }
+
+      var item = getCompoundOptions().filter(function(c) { return c.custom && c.name === name; })[0];
+      if (item) applyCompound(item);
+      UI.showToast(res.persisted === false ? '已添加（仅本次打开有效）' : '已添加并选中');
+      close();
+    }
+    cancelBtn.addEventListener('click', close);
+    confirmBtn.addEventListener('click', onConfirm);
+    mask.addEventListener('click', function(e) { if (e.target === mask) close(); });
+    setTimeout(function() {
+      nameInput.focus();
+      if (nameInput.scrollIntoView) nameInput.scrollIntoView({ block: 'center' });
+    }, 80);
+  }
+
   function pickUnit(value, allowedMap, fallback) {
     return (typeof value === 'string' && allowedMap[value] !== undefined) ? value : fallback;
   }
@@ -4429,7 +4535,7 @@ var BufferPage = (function() {
   var data = {
     calcMode: 'B',
     presetBuffers: BufferCalc.PRESET_BUFFERS,
-    selectedBufferIndex: -1, selectedBufferName: '自定义缓冲对',
+    selectedBufferIndex: -1, selectedBufferName: '自定义缓冲对', selectedBufferKey: '',
     currentPreset: null,
     pKa: '', bufferRange: '',
     haConc: '', aConc: '', modeAResult: '', modeAError: '',
@@ -4463,30 +4569,23 @@ var BufferPage = (function() {
     });
 
     $('buffer-select-row').addEventListener('click', function() {
-      UI.showObjPicker('选择缓冲对', data.presetBuffers, data.selectedBufferIndex,
-        function(item, idx) { return String(data.presetBuffers.indexOf(item)); },
+      UI.showSearchPicker('选择缓冲对', getBufferOptions(), data.selectedBufferKey,
+        function(item) { return item.key; },
         function(item) { return item.name; },
         function(item) {
           var detail = item.range ? '缓冲范围 pH ' + item.range : '';
           if (item.pair) detail += (detail ? ' · ' : '') + item.pair;
           if (item.modeB === false) detail += ' · 不支持定量加液';
+          if (item.custom) detail += (detail ? ' · ' : '') + '自定义';
           return detail;
         },
-        function(item) {
-          data.selectedBufferIndex = data.presetBuffers.indexOf(item);
-          data.selectedBufferName = item.name;
-          data.currentPreset = item;
-          data.pKa = String(item.pKa);
-          data.bufferRange = '缓冲范围: pH ' + item.range;
-          data.startMode = item.defaultStart || 'equimolar';
-          data.densityManual = false;
-          $('buffer-sel-text').textContent = item.name;
-          $('buffer-pka-val').textContent = item.pKa;
-          $('buffer-range-hint').textContent = data.bufferRange;
-          renderStartModes();
-          renderSupportNote();
-          updateRegulatorRecommendation();
-          doModeBCalc();
+        applyBuffer,
+        {
+          addLabel: '没有找到？添加自定义缓冲对',
+          onAdd: function(query, close) {
+            close();
+            showAddBufferModal(query);
+          }
         }
       );
     });
@@ -4640,6 +4739,138 @@ var BufferPage = (function() {
       text += '\n（单质子 Henderson–Hasselbalch 近似，请用 pH 计实测确认）';
       UI.copyToClipboard(text);
     });
+  }
+
+  function getBufferOptions() {
+    var options = data.presetBuffers.map(function(item, i) {
+      return {
+        key: 'preset:' + i,
+        index: i,
+        custom: false,
+        name: item.name,
+        pKa: item.pKa,
+        range: item.range,
+        defaultStart: item.defaultStart,
+        modeB: item.modeB,
+        pair: item.pair,
+        startSpecies: item.startSpecies,
+        notes: item.notes,
+        limitation: item.limitation
+      };
+    });
+    Storage.getCustomBuffers().forEach(function(b) {
+      options.push({
+        key: 'custom:' + b.name,
+        index: -1,
+        custom: true,
+        name: b.name,
+        pKa: b.pKa,
+        range: b.range || '',
+        defaultStart: b.defaultStart || 'equimolar',
+        modeB: true,
+        pair: '',
+        startSpecies: null,
+        notes: ['自定义缓冲对：按单质子 HA/A⁻ 模型估算，请确认共轭对并用 pH 计实测。']
+      });
+    });
+    return options;
+  }
+
+  function applyBuffer(item) {
+    data.selectedBufferIndex = item.custom ? -1 : item.index;
+    data.selectedBufferKey = item.key;
+    data.selectedBufferName = item.name;
+    data.currentPreset = item;
+    data.pKa = String(item.pKa);
+    data.bufferRange = item.range ? '缓冲范围: pH ' + item.range : '';
+    data.startMode = item.defaultStart || 'equimolar';
+    data.densityManual = false;
+    $('buffer-sel-text').textContent = item.name;
+    $('buffer-pka-val').textContent = item.pKa;
+    $('buffer-range-hint').textContent = data.bufferRange;
+    renderStartModes();
+    renderSupportNote();
+    updateRegulatorRecommendation();
+    doModeBCalc();
+  }
+
+  function showAddBufferModal(prefillName) {
+    var oldMask = document.getElementById('picker-mask');
+    if (oldMask) {
+      if (typeof oldMask._unfix === 'function') oldMask._unfix();
+      oldMask.remove();
+    }
+    var mask = document.createElement('div');
+    mask.id = 'picker-mask';
+    mask.className = 'picker-mask';
+
+    var panel = Dom.el('div', 'picker-panel');
+    panel.appendChild(Dom.el('div', 'picker-title', '添加自定义缓冲对'));
+
+    function makeRow(placeholder, id, type) {
+      var row = Dom.el('div', 'pka-input-row');
+      var input = document.createElement('input');
+      input.type = type || 'text';
+      input.id = id;
+      input.placeholder = placeholder;
+      if (type === 'number') input.setAttribute('inputmode', 'decimal');
+      row.appendChild(input);
+      panel.appendChild(row);
+      return input;
+    }
+
+    var nameInput = makeRow('缓冲对名称，例如 MOPS', 'add-buffer-name', 'text');
+    nameInput.maxLength = 40;
+    nameInput.value = prefillName || '';
+    var pkaInput = makeRow('pKa（0–14）', 'add-buffer-pka', 'number');
+    var rangeInput = makeRow('缓冲范围，例如 6.5 - 7.9（可选）', 'add-buffer-range', 'text');
+    rangeInput.maxLength = 40;
+
+    var btnRow = Dom.el('div', 'pka-btn-row');
+    var cancelBtn = Dom.el('button', 'btn btn-outline', '取消');
+    var confirmBtn = Dom.el('button', 'btn btn-primary', '添加并选中');
+    btnRow.appendChild(cancelBtn);
+    btnRow.appendChild(confirmBtn);
+    panel.appendChild(btnRow);
+    mask.appendChild(panel);
+    document.body.appendChild(mask);
+    mask.style.display = 'flex';
+    var unfix = UI.fitMaskToViewport(mask);
+    mask._unfix = unfix;
+
+    function close() {
+      mask.style.display = 'none';
+      unfix();
+    }
+    function onConfirm() {
+      var name = (nameInput.value || '').trim().replace(/[\u0000-\u001f\u007f]/g, '');
+      var pKa = Units.parseNumber(pkaInput.value);
+      if (!name) { UI.showToast('请输入缓冲对名称'); return; }
+      if (name.length > 40) { UI.showToast('名称不能超过 40 个字符'); return; }
+      if (isNaN(pKa) || pKa < 0 || pKa > 14) { UI.showToast('pKa 应在 0–14 之间'); return; }
+      var existsPreset = data.presetBuffers.some(function(b) { return b.name === name; });
+      if (existsPreset) { UI.showToast('已存在同名缓冲对'); return; }
+
+      var res = Storage.addCustomBuffer({
+        name: name,
+        pKa: pKa,
+        range: (rangeInput.value || '').trim(),
+        defaultStart: 'equimolar'
+      });
+      if (!res.ok) { UI.showToast(res.error || '添加失败'); return; }
+
+      var item = getBufferOptions().filter(function(b) { return b.custom && b.name === name; })[0];
+      if (item) applyBuffer(item);
+      UI.showToast(res.persisted === false ? '已添加（仅本次打开有效）' : '已添加并选中');
+      close();
+    }
+    cancelBtn.addEventListener('click', close);
+    confirmBtn.addEventListener('click', onConfirm);
+    mask.addEventListener('click', function(e) { if (e.target === mask) close(); });
+    setTimeout(function() {
+      nameInput.focus();
+      if (nameInput.scrollIntoView) nameInput.scrollIntoView({ block: 'center' });
+    }, 80);
   }
 
   function switchMode(mode) {
@@ -5096,6 +5327,7 @@ var BufferPage = (function() {
       data.pKa = String(v);
       data.selectedBufferIndex = -1;
       data.selectedBufferName = '自定义缓冲对';
+      data.selectedBufferKey = '';
       data.currentPreset = null;
       data.bufferRange = '';
       $('buffer-sel-text').textContent = '自定义缓冲对';
@@ -5132,73 +5364,42 @@ var BufferPage = (function() {
 
 <script>
 /**
- * 培养基与抗生素储备液页
+ * 抗生素储备液页
  */
-var MediaPage = (function() {
+var AntibioticPage = (function() {
   var data = {
-    mode: 'medium',
-    mediumKey: 'lb',
-    mediumVol: '100', mediumVolUnit: 'mL', solid: false,
     antibioticKey: 'amp',
     stockConc: '100', stockVol: '10', working: '100',
     abMediumVol: '100', abMediumVolUnit: 'mL',
-    result: null, abResult: null
+    abResult: null
   };
 
   function init() {
-    var medium = MediaCalc.getMedium(data.mediumKey);
-    var ab = MediaCalc.getAntibiotic(data.antibioticKey);
-    data.mediumVol = '100';
-    data.antibioticKey = ab.key;
+    var ab = AntibioticCalc.getAntibiotic(data.antibioticKey);
     data.stockConc = String(ab.stockConc);
     data.stockVol = '10';
     data.working = String(ab.working);
     data.abMediumVol = '100';
 
-    setText('medium-sel-text', medium.name);
-    setText('medium-desc', medium.desc);
     setText('antibiotic-sel-text', ab.name);
-    setText('antibiotic-desc', ab.desc || (ab.note || ''));
-    setInput('medium-vol', data.mediumVol);
+    setText('antibiotic-desc', ab.note || '');
     setInput('antibiotic-stock-conc', data.stockConc);
     setInput('antibiotic-stock-vol', data.stockVol);
     setInput('antibiotic-working', data.working);
     setInput('antibiotic-medium-vol', data.abMediumVol);
 
     bindEvents();
-    renderMediumQuick();
-    renderStateChips();
-    calcMedium();
     calcAntibiotic();
   }
 
   function onShow() {}
 
   function bindEvents() {
-    $$('.media-mode-tab').forEach(function(el) {
-      el.addEventListener('click', function() { switchMode(this.getAttribute('data-mode')); });
-    });
-
-    $('medium-select-row').addEventListener('click', function() {
-      UI.showObjPicker('选择培养基', MediaCalc.MEDIA, data.mediumKey,
-        function(item) { return item.key; },
-        function(item) { return item.name; },
-        function(item) { return item.desc; },
-        function(item) {
-          data.mediumKey = item.key;
-          setText('medium-sel-text', item.name);
-          setText('medium-desc', item.desc);
-          calcMedium();
-        }
-      );
-    });
-
     $('antibiotic-select-row').addEventListener('click', function() {
-      UI.showObjPicker('选择抗生素', MediaCalc.ANTIBIOTICS, data.antibioticKey,
-        function(item) { return item.key; },
-        function(item) { return item.name; },
-        function(item) { return '储备液 ' + item.stockConc + ' mg/mL · 工作浓度约 ' + item.working + ' µg/mL'; },
-        function(item) {
+      UI.showPicker('选择抗生素', AntibioticCalc.ANTIBIOTICS.map(function(a) { return a.name; }), currentName(),
+        function(name) {
+          var item = AntibioticCalc.ANTIBIOTICS.filter(function(a) { return a.name === name; })[0];
+          if (!item) return;
           data.antibioticKey = item.key;
           data.stockConc = String(item.stockConc);
           data.working = String(item.working);
@@ -5211,20 +5412,10 @@ var MediaPage = (function() {
       );
     });
 
-    onInput('medium-vol', function(v) { data.mediumVol = v; calcMedium(); });
     onInput('antibiotic-stock-conc', function(v) { data.stockConc = v; calcAntibiotic(); });
     onInput('antibiotic-stock-vol', function(v) { data.stockVol = v; calcAntibiotic(); });
     onInput('antibiotic-working', function(v) { data.working = v; calcAntibiotic(); });
     onInput('antibiotic-medium-vol', function(v) { data.abMediumVol = v; calcAntibiotic(); });
-
-    $('medium-vol-unit').addEventListener('click', function() {
-      UI.showPicker('选择单位', ['mL', 'L'], data.mediumVolUnit, function(v) {
-        data.mediumVolUnit = v;
-        setText('medium-vol-unit', v);
-        renderMediumQuick();
-        calcMedium();
-      });
-    });
 
     $('antibiotic-medium-unit').addEventListener('click', function() {
       UI.showPicker('选择单位', ['mL', 'L'], data.abMediumVolUnit, function(v) {
@@ -5234,116 +5425,18 @@ var MediaPage = (function() {
       });
     });
 
-    $('medium-state').addEventListener('click', function(e) {
-      if (!e.target.classList.contains('quick-chip')) return;
-      data.solid = e.target.getAttribute('data-value') === 'solid';
-      renderStateChips();
-      calcMedium();
-    });
-
-    $('medium-vol-quick').addEventListener('click', function(e) {
-      if (!e.target.classList.contains('quick-chip')) return;
-      data.mediumVol = e.target.getAttribute('data-value');
-      setInput('medium-vol', data.mediumVol);
-      updateQuickChips('medium-vol-quick', data.mediumVol);
-      calcMedium();
-    });
-
-    $('medium-copy').addEventListener('click', function() {
-      if (data.result) UI.copyToClipboard(mediumText(data.result));
-    });
-
     $('antibiotic-copy').addEventListener('click', function() {
       if (data.abResult) UI.copyToClipboard(antibioticText(data.abResult));
     });
   }
 
-  function switchMode(mode) {
-    data.mode = mode;
-    $$('.media-mode-tab').forEach(function(el) {
-      el.classList.toggle('active', el.getAttribute('data-mode') === mode);
-    });
-    $('media-section-medium').style.display = (mode === 'medium') ? 'block' : 'none';
-    $('media-section-antibiotic').style.display = (mode === 'antibiotic') ? 'block' : 'none';
-    if (mode === 'medium') calcMedium();
-    else calcAntibiotic();
-  }
-
-  function renderMediumQuick() {
-    var values = data.mediumVolUnit === 'L'
-      ? ['0.1', '0.5', '1', '2', '5']
-      : ['50', '100', '500', '1000'];
-    renderQuickChips('medium-vol-quick', values, ' ' + data.mediumVolUnit);
-    updateQuickChips('medium-vol-quick', data.mediumVol);
-  }
-
-  function renderStateChips() {
-    $$('#medium-state .quick-chip').forEach(function(chip) {
-      var isSolid = chip.getAttribute('data-value') === 'solid';
-      chip.classList.toggle('active', isSolid === data.solid);
-    });
-  }
-
-  function renderQuickChips(containerId, values, suffix) {
-    var el = $(containerId);
-    Dom.clear(el);
-    values.forEach(function(v) {
-      var chip = Dom.el('span', 'quick-chip', v + (suffix || ''));
-      chip.setAttribute('data-value', String(v));
-      el.appendChild(chip);
-    });
-  }
-
-  function updateQuickChips(containerId, activeValue) {
-    $$('#' + containerId + ' .quick-chip').forEach(function(chip) {
-      chip.classList.toggle('active', chip.getAttribute('data-value') === String(activeValue));
-    });
-  }
-
-  function calcMedium() {
-    var r = MediaCalc.calculateMedium({
-      mediumKey: data.mediumKey,
-      volume: data.mediumVol,
-      volumeUnit: data.mediumVolUnit,
-      solid: data.solid
-    });
-    var errEl = $('medium-error');
-    var area = $('medium-result');
-    if (r.error) {
-      data.result = null;
-      errEl.textContent = r.error;
-      errEl.style.display = 'block';
-      area.style.display = 'none';
-      return;
-    }
-    data.result = r;
-    errEl.style.display = 'none';
-
-    var list = $('medium-components');
-    Dom.clear(list);
-    var totalG = 0;
-    r.components.forEach(function(c) {
-      var row = Dom.el('div', 'result-row');
-      row.appendChild(Dom.el('span', 'r-label', c.name + '（' + c.amount + ' ' + c.unit + '）'));
-      row.appendChild(Dom.el('span', 'r-value', c.unit === 'g/L'
-        ? formatGrams(c.required)
-        : formatMl(c.required)));
-      list.appendChild(row);
-      if (c.unit === 'g/L') totalG += c.required;
-    });
-
-    setText('medium-total', '总体积 ' + formatVolInput(r.volumeL) +
-      ' · 固体总量 ' + formatGrams(totalG) + (r.solid ? '（含琼脂）' : '（不含琼脂）'));
-    var note = r.note || '';
-    if (r.warnings && r.warnings.length) {
-      note += (note ? ' ' : '') + r.warnings.join(' ');
-    }
-    setText('medium-note', note + ' 配方为常见参考值，请按实验室 SOP 复核。');
-    area.style.display = 'block';
+  function currentName() {
+    var ab = AntibioticCalc.getAntibiotic(data.antibioticKey);
+    return ab ? ab.name : '';
   }
 
   function calcAntibiotic() {
-    var r = MediaCalc.calculateAntibiotic({
+    var r = AntibioticCalc.calculateAntibiotic({
       antibioticKey: data.antibioticKey,
       stockConc: data.stockConc,
       stockVol: data.stockVol,
@@ -5377,13 +5470,6 @@ var MediaPage = (function() {
     area.style.display = 'block';
   }
 
-  function formatGrams(g) {
-    if (g >= 1) return PrepareCalc.trimZeros(g.toFixed(3)) + ' g';
-    if (g >= 0.001) return PrepareCalc.trimZeros((g * 1000).toFixed(2)) + ' mg';
-    if (g >= 1e-6) return PrepareCalc.trimZeros((g * 1e6).toFixed(1)) + ' μg';
-    return '＜1 μg';
-  }
-
   function formatMilligrams(mg) {
     if (mg >= 1000) return PrepareCalc.trimZeros((mg / 1000).toFixed(3)) + ' g';
     if (mg >= 1) return PrepareCalc.trimZeros(mg.toFixed(2)) + ' mg';
@@ -5395,22 +5481,6 @@ var MediaPage = (function() {
     if (ml >= 1) return PrepareCalc.trimZeros(ml.toFixed(3)) + ' mL';
     if (ml >= 0.001) return PrepareCalc.trimZeros((ml * 1000).toFixed(1)) + ' μL';
     return '＜1 μL';
-  }
-
-  function formatVolInput(volumeL) {
-    return volumeL >= 1 ? PrepareCalc.trimZeros(volumeL.toFixed(3)) + ' L'
-      : PrepareCalc.trimZeros((volumeL * 1000).toFixed(2)) + ' mL';
-  }
-
-  function mediumText(r) {
-    var lines = ['培养基: ' + r.medium.name, '体积: ' + formatVolInput(r.volumeL) + (r.solid ? '（固体）' : '（液体）')];
-    r.components.forEach(function(c) {
-      lines.push(c.name + ': ' + (c.unit === 'g/L' ? formatGrams(c.required) : formatMl(c.required)) +
-        '（' + c.amount + ' ' + c.unit + '）');
-    });
-    lines.push('说明: ' + (r.note || ''));
-    lines.push('配方为常见参考值，请按实验室 SOP 复核。');
-    return lines.join('\n');
   }
 
   function antibioticText(r) {
@@ -5437,7 +5507,6 @@ var MediaPage = (function() {
     $(id).addEventListener('input', function() { handler(this.value); });
   }
   function $(id) { return document.getElementById(id); }
-  function $$(sel) { return document.querySelectorAll(sel); }
 
   return { init: init, onShow: onShow };
 })();
@@ -5810,6 +5879,7 @@ var SettingsPage = (function() {
         loadSettings();
         applyTheme(settings.theme);
         UI.showToast('已导入 ' + res.counts.customReagents + ' 个自定义试剂、' +
+          res.counts.customBuffers + ' 个自定义缓冲对、' +
           (res.counts.mole + res.counts.mix + res.counts.buffer) + ' 条历史记录' +
           (res.persisted === false ? '（仅本次打开有效）' : ''));
       });
@@ -5911,7 +5981,7 @@ var App = (function() {
     pages.mole = MolePage;
     pages.mix = MixPage;
     pages.buffer = BufferPage;
-    pages.media = MediaPage;
+    pages.antibiotic = AntibioticPage;
     pages.reagents = ReagentsPage;
     pages.settings = SettingsPage;
 

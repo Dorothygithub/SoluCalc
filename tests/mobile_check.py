@@ -129,7 +129,7 @@ def check_width(browser, url, width, out_dir):
     if "maximum-scale" in viewport or "user-scalable" in viewport:
         errors.append("viewport 仍禁止缩放: " + viewport)
 
-    tab_names = ["mole", "mix", "buffer", "media", "reagents", "settings"]
+    tab_names = ["mole", "mix", "buffer", "antibiotic", "reagents", "settings"]
     for idx, name in enumerate(tab_names):
         page.locator(f".tab-item[data-index='{idx}']").click()
         page.wait_for_timeout(120)
@@ -141,7 +141,7 @@ def check_width(browser, url, width, out_dir):
         small = page.evaluate(TOUCH_JS)
         for item in small:
             warnings.append(f"{width}px/{name}: 触控目标偏小 {item['w']}x{item['h']} {item['cls'] or item['tag']} '{item['text']}'")
-        if width == 320 and name in ("mole", "buffer", "media", "settings"):
+        if width == 320 and name in ("mole", "buffer", "antibiotic", "settings"):
             page.screenshot(path=str(out_dir / f"{width}-{name}.png"), full_page=False)
 
     # ---- 溶液配制（模式 B）布局 ----
@@ -216,19 +216,8 @@ def check_width(browser, url, width, out_dir):
     if not page.locator("#br-vol").inner_text().startswith("≈"):
         errors.append(f"{width}px: 近似密度结果未加 ≈ 标记")
 
-    # ---- 功能检查：培养基与抗生素 ----
+    # ---- 功能检查：抗生素储备液 ----
     page.locator(".tab-item[data-index='3']").click()
-    page.wait_for_timeout(150)
-    rows = page.locator("#medium-components .result-row").count()
-    if rows != 3:
-        errors.append(f"{width}px: LB 100 mL 液体配方应有 3 行，实际 {rows}")
-    if "1 g" not in page.locator("#medium-components .result-row").first.inner_text():
-        errors.append(f"{width}px: LB 100 mL 胰蛋白胨应为 1 g")
-    page.locator("#medium-state .quick-chip[data-value='solid']").click()
-    page.wait_for_timeout(150)
-    if page.locator("#medium-components .result-row").count() != 4:
-        errors.append(f"{width}px: 固体培养基未加入琼脂")
-    page.locator(".media-mode-tab[data-mode='antibiotic']").click()
     page.wait_for_timeout(150)
     if "1 g" not in page.locator("#ab-mass").inner_text():
         errors.append(f"{width}px: 氨苄储备液称量应为 1 g")

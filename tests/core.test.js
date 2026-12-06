@@ -171,6 +171,20 @@ test('缓冲液: 预设支持范围元数据', function() {
   assert.ok(B.getPresetSupport('Tris/Tris-HCl').notes.some(function(n) { return /温度/.test(n); }));
 });
 
+test('缓冲液: MOPS 预设支持定量加液', function() {
+  const B = core().BufferCalc;
+  const support = B.getPresetSupport('MOPS');
+  assert.equal(support.modeB, true);
+  assert.match(support.pair, /MOPS/);
+  const r = B.calcBufferAdjust({
+    totalConc: 100, volume: 100, pKa: 7.2, targetPh: 7.5,
+    regulatorConc: 1, startMode: 'base', presetName: 'MOPS'
+  });
+  assert.equal(r.error, null);
+  assert.equal(r.regulatorType, 'acid');
+  close(r.regulatorVolMl, 100 * 100 / 1000 / (1 + Math.pow(10, 0.3)), 1e-6);
+});
+
 test('缓冲液: 弱酸/弱碱调节剂被禁止用于定量加液', function() {
   const B = core().BufferCalc;
   assert.equal(B.isRegulatorUsable('HCl'), true);
@@ -527,23 +541,43 @@ test('Storage: 写入配额满时会话内可用、持久化标记为 false 并�
   assert.match(messages[0], /保存失败|本次打开/);
 });
 
+test('Storage: 自定义缓冲对新增、重复、非法值与持久化', function() {
+  const S = core().Storage;
+  const added = S.addCustomBuffer({ name: '我的缓冲对', pKa: 7.4, range: '6.8 - 8.0' });
+  assert.equal(added.ok, true);
+  const dup = S.addCustomBuffer({ name: '我的缓冲对', pKa: 7.5 });
+  assert.equal(dup.ok, false);
+  assert.match(dup.error, /同名/);
+  assert.equal(S.addCustomBuffer({ name: '', pKa: 7 }).ok, false);
+  assert.equal(S.addCustomBuffer({ name: 'X', pKa: 20 }).ok, false);
+  const list = S.getCustomBuffers();
+  assert.equal(list.length, 1);
+  assert.equal(list[0].pKa, 7.4);
+  assert.equal(S.removeCustomBuffer('我的缓冲对'), true);
+  assert.equal(S.getCustomBuffers().length, 0);
+});
+
 test('Storage: 导出/导入往返，拒绝错误文件', function() {
   const env = load({ all: false });
   const S = env.sandbox.Storage;
   S.addCustomReagent({ name: '自定义', molarMass: 123.4 });
+  S.addCustomBuffer({ name: '自定义缓冲', pKa: 7.3, range: '6.8 - 8.0' });
   S.addHistory('hist_mix', { c1: 10, unit1: '%', c2: 0, unit2: '%', c3: 5, unit3: '%', v3: 10, volUnit: 'mL' });
 
   const backup = S.exportData();
   assert.equal(backup.app, 'SoluCalc');
   assert.equal(backup.version, 1);
   assert.equal(backup.customReagents.length, 1);
+  assert.equal(backup.customBuffers.length, 1);
   assert.equal(backup.history.hist_mix.length, 1);
 
   const env2 = load({ all: false });
   const res = env2.sandbox.Storage.importData(JSON.parse(JSON.stringify(backup)));
   assert.equal(res.ok, true);
   assert.equal(res.counts.customReagents, 1);
+  assert.equal(res.counts.customBuffers, 1);
   assert.equal(env2.sandbox.Storage.getCustomReagents()[0].name, '自定义');
+  assert.equal(env2.sandbox.Storage.getCustomBuffers()[0].name, '自定义缓冲');
   assert.equal(env2.sandbox.Storage.getHistory('hist_mix').length, 1);
 
   assert.equal(S.importData({ app: 'Other', version: 1 }).ok, false);

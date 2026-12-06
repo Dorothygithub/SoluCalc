@@ -51,41 +51,9 @@ test('默认单位设置会同步到输入行标签', function() {
   assert.equal(env3.document.getElementById('prep-conc-unit').textContent, 'mol/L');
 });
 
-test('培养基页: 默认 LB 100 mL 液体配方', function() {
-  const env = load({ all: true });
-  env.sandbox.MediaPage.init();
-
-  assert.equal(env.document.getElementById('medium-sel-text').textContent, 'LB 液体培养基');
-  const rows = env.document.getElementById('medium-components').children;
-  assert.equal(rows.length, 3);
-  assert.match(rows[0].textContent, /胰蛋白胨/);
-  assert.match(rows[0].textContent, /1 g/);
-  assert.match(rows[1].textContent, /500 mg/);
-  assert.match(env.document.getElementById('medium-total').textContent, /100 mL/);
-  assert.match(env.document.getElementById('medium-total').textContent, /不含琼脂/);
-});
-
-test('培养基页: 切换到固体后加入琼脂', function() {
-  const env = load({ all: true });
-  env.sandbox.MediaPage.init();
-  const state = env.document.getElementById('medium-state');
-  // harness 不解析 HTML，手动补上页面里的状态 chip
-  const solid = env.document.createElement('span');
-  solid.className = 'quick-chip';
-  solid.setAttribute('data-value', 'solid');
-  state.appendChild(solid);
-  state.dispatch('click', { target: solid });
-
-  const rows = env.document.getElementById('medium-components').children;
-  assert.equal(rows.length, 4);
-  assert.match(rows[3].textContent, /琼脂/);
-  assert.match(rows[3].textContent, /1\.5 g/);
-  assert.match(env.document.getElementById('medium-total').textContent, /含琼脂/);
-});
-
 test('抗生素页: 默认氨苄储备液与加入量', function() {
   const env = load({ all: true });
-  env.sandbox.MediaPage.init();
+  env.sandbox.AntibioticPage.init();
 
   assert.equal(env.document.getElementById('antibiotic-sel-text').textContent, '氨苄青霉素 (Amp)');
   assert.match(env.document.getElementById('ab-mass').textContent, /1 g/);
@@ -97,7 +65,7 @@ test('抗生素页: 默认氨苄储备液与加入量', function() {
 
 test('抗生素页: 输入错误时显示错误并隐藏结果', function() {
   const env = load({ all: true });
-  env.sandbox.MediaPage.init();
+  env.sandbox.AntibioticPage.init();
   const el = env.document.getElementById('antibiotic-stock-conc');
   el.value = '0';
   el.dispatch('input', { target: el });
@@ -116,7 +84,7 @@ test('溶液配制: 化合物选择器包含自定义试剂并可选中', functi
   env.sandbox.MolePage.init();
 
   let captured = null;
-  env.sandbox.UI.showObjPicker = function(title, items, current, keyFn, nameFn, detailFn, onSelect) {
+  env.sandbox.UI.showSearchPicker = function(title, items, current, keyFn, nameFn, detailFn, onSelect, options) {
     captured = { title: title, items: items, onSelect: onSelect };
   };
   env.document.getElementById('compound-select-row').dispatch('click');
@@ -137,7 +105,7 @@ test('溶液配制: 新添加的自定义试剂立即出现在选择器中', fun
   env.sandbox.Storage.addCustomReagent({ name: '新试剂A', molarMass: 200 });
 
   let captured = null;
-  env.sandbox.UI.showObjPicker = function(title, items, current, keyFn, nameFn, detailFn, onSelect) {
+  env.sandbox.UI.showSearchPicker = function(title, items, current, keyFn, nameFn, detailFn, onSelect, options) {
     captured = { items: items };
   };
   env.sandbox.MolePage.init();
@@ -302,9 +270,39 @@ test('混合结果页: 计算后显示真实物料衡算误差而不是无条件
   assert.match(env.document.getElementById('mix-verify-note').textContent, /显示体积/);
 });
 
+test('缓冲液: 预设包含 MOPS 并可选中', function() {
+  const env = load({ all: true });
+  env.sandbox.BufferPage.init();
+  selectBuffer(env, 'MOPS');
+  assert.equal(env.document.getElementById('buffer-sel-text').textContent, 'MOPS');
+  assert.equal(env.document.getElementById('buffer-pka-val').textContent, '7.2');
+});
+
+test('缓冲液: 自定义缓冲对持久化并出现在选择器', function() {
+  const first = load({ all: true });
+  const res = first.sandbox.Storage.addCustomBuffer({ name: '我的缓冲对', pKa: 7.4, range: '6.8 - 8.0' });
+  assert.equal(res.ok, true);
+  assert.ok(first.localStorage._data.has('custom_buffers'));
+
+  const reopened = load({
+    all: true,
+    seed: { custom_buffers: first.localStorage.getItem('custom_buffers') }
+  });
+  reopened.sandbox.BufferPage.init();
+  let captured = null;
+  reopened.sandbox.UI.showSearchPicker = function(title, items, current, keyFn, nameFn, detailFn, onSelect, options) {
+    captured = { items: items };
+  };
+  reopened.document.getElementById('buffer-select-row').dispatch('click');
+  const custom = captured.items.filter(function(i) { return i.custom; });
+  assert.equal(custom.length, 1);
+  assert.equal(custom[0].name, '我的缓冲对');
+  assert.equal(custom[0].pKa, 7.4);
+});
+
 function selectBuffer(env, name) {
   let captured = null;
-  env.sandbox.UI.showObjPicker = function(title, items, current, keyFn, nameFn, detailFn, onSelect) {
+  env.sandbox.UI.showSearchPicker = function(title, items, current, keyFn, nameFn, detailFn, onSelect, options) {
     captured = { items: items, onSelect: onSelect };
   };
   env.document.getElementById('buffer-select-row').dispatch('click');
