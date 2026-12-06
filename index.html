@@ -3113,14 +3113,15 @@ var Storage = (function() {
 
     var settings = normalizeSettings(raw.settings || {});
     var reagents = normalizeReagents(raw.customReagents || []);
-    var buffers = normalizeBuffers(raw.customBuffers || []);
+    var hasBufferField = Array.isArray(raw.customBuffers);
+    var buffers = hasBufferField ? normalizeBuffers(raw.customBuffers) : getCustomBuffers();
     var history = {};
     var srcHistory = isPlainObject(raw.history) ? raw.history : {};
     HISTORY_KEYS.forEach(function(k) { history[k] = normalizeHistory(srcHistory[k]); });
 
     var ok = writeJSON('app_settings', settings);
     ok = writeJSON('custom_reagents', reagents) && ok;
-    ok = writeJSON('custom_buffers', buffers) && ok;
+    if (hasBufferField) ok = writeJSON('custom_buffers', buffers) && ok;
     HISTORY_KEYS.forEach(function(k) { ok = writeJSON(k, history[k]) && ok; });
     if (!ok) {
       return { ok: false, error: '写入本地存储失败（空间不足或被禁用），部分数据可能未导入' };
