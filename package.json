@@ -4,7 +4,7 @@
   "private": true,
   "description": "实验室溶液计算助手（单文件 HTML，零依赖测试）",
   "scripts": {
-    "test": "node --test tests/core.test.js tests/pages.test.js"
+    "test": "node --test tests/core.test.js tests/pages.test.js tests/media.test.js"
   },
   "engines": {
     "node": ">=18"

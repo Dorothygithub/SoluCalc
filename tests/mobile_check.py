@@ -129,7 +129,7 @@ def check_width(browser, url, width, out_dir):
     if "maximum-scale" in viewport or "user-scalable" in viewport:
         errors.append("viewport 仍禁止缩放: " + viewport)
 
-    tab_names = ["mole", "mix", "buffer", "reagents", "settings"]
+    tab_names = ["mole", "mix", "buffer", "media", "reagents", "settings"]
     for idx, name in enumerate(tab_names):
         page.locator(f".tab-item[data-index='{idx}']").click()
         page.wait_for_timeout(120)
@@ -141,7 +141,7 @@ def check_width(browser, url, width, out_dir):
         small = page.evaluate(TOUCH_JS)
         for item in small:
             warnings.append(f"{width}px/{name}: 触控目标偏小 {item['w']}x{item['h']} {item['cls'] or item['tag']} '{item['text']}'")
-        if width == 320 and name in ("mole", "buffer", "settings"):
+        if width == 320 and name in ("mole", "buffer", "media", "settings"):
             page.screenshot(path=str(out_dir / f"{width}-{name}.png"), full_page=False)
 
     # ---- 溶液配制（模式 B）布局 ----
@@ -216,9 +216,28 @@ def check_width(browser, url, width, out_dir):
     if not page.locator("#br-vol").inner_text().startswith("≈"):
         errors.append(f"{width}px: 近似密度结果未加 ≈ 标记")
 
+    # ---- 功能检查：培养基与抗生素 ----
+    page.locator(".tab-item[data-index='3']").click()
+    page.wait_for_timeout(150)
+    rows = page.locator("#medium-components .result-row").count()
+    if rows != 3:
+        errors.append(f"{width}px: LB 100 mL 液体配方应有 3 行，实际 {rows}")
+    if "1 g" not in page.locator("#medium-components .result-row").first.inner_text():
+        errors.append(f"{width}px: LB 100 mL 胰蛋白胨应为 1 g")
+    page.locator("#medium-state .quick-chip[data-value='solid']").click()
+    page.wait_for_timeout(150)
+    if page.locator("#medium-components .result-row").count() != 4:
+        errors.append(f"{width}px: 固体培养基未加入琼脂")
+    page.locator(".media-mode-tab[data-mode='antibiotic']").click()
+    page.wait_for_timeout(150)
+    if "1 g" not in page.locator("#ab-mass").inner_text():
+        errors.append(f"{width}px: 氨苄储备液称量应为 1 g")
+    if "μL" not in page.locator("#ab-add").inner_text():
+        errors.append(f"{width}px: 氨苄加入量应以 μL 显示")
+
     # ---- 功能检查：自定义试剂 XSS ----
     payload = '<img src=x onerror="window.__xss=1">'
-    page.locator(".tab-item[data-index='3']").click()
+    page.locator(".tab-item[data-index='4']").click()
     page.fill("#reagent-name-input", payload)
     page.fill("#reagent-mass-input", "100")
     page.locator("#reagent-add-btn").click()
@@ -232,7 +251,7 @@ def check_width(browser, url, width, out_dir):
 
     # ---- 功能检查：导出/导入（只在 390px 跑一次）----
     if width == 390:
-        page.locator(".tab-item[data-index='4']").click()
+        page.locator(".tab-item[data-index='5']").click()
         page.wait_for_timeout(120)
         try:
             with page.expect_download(timeout=5000) as dl_info:
@@ -299,7 +318,7 @@ def check_storage_denied(browser, url, width):
     page.wait_for_timeout(150)
     if not page.locator("#mix-result-area").is_visible():
         errors.append(f"{width}px: localStorage 不可用时混合计算不可用")
-    page.locator(".tab-item[data-index='4']").click()
+    page.locator(".tab-item[data-index='5']").click()
     page.wait_for_timeout(120)
     status = page.locator("#storage-status").inner_text()
     if "禁用" not in status:

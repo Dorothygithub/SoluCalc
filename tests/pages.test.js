@@ -51,6 +51,61 @@ test('默认单位设置会同步到输入行标签', function() {
   assert.equal(env3.document.getElementById('prep-conc-unit').textContent, 'mol/L');
 });
 
+test('培养基页: 默认 LB 100 mL 液体配方', function() {
+  const env = load({ all: true });
+  env.sandbox.MediaPage.init();
+
+  assert.equal(env.document.getElementById('medium-sel-text').textContent, 'LB 液体培养基');
+  const rows = env.document.getElementById('medium-components').children;
+  assert.equal(rows.length, 3);
+  assert.match(rows[0].textContent, /胰蛋白胨/);
+  assert.match(rows[0].textContent, /1 g/);
+  assert.match(rows[1].textContent, /500 mg/);
+  assert.match(env.document.getElementById('medium-total').textContent, /100 mL/);
+  assert.match(env.document.getElementById('medium-total').textContent, /不含琼脂/);
+});
+
+test('培养基页: 切换到固体后加入琼脂', function() {
+  const env = load({ all: true });
+  env.sandbox.MediaPage.init();
+  const state = env.document.getElementById('medium-state');
+  // harness 不解析 HTML，手动补上页面里的状态 chip
+  const solid = env.document.createElement('span');
+  solid.className = 'quick-chip';
+  solid.setAttribute('data-value', 'solid');
+  state.appendChild(solid);
+  state.dispatch('click', { target: solid });
+
+  const rows = env.document.getElementById('medium-components').children;
+  assert.equal(rows.length, 4);
+  assert.match(rows[3].textContent, /琼脂/);
+  assert.match(rows[3].textContent, /1\.5 g/);
+  assert.match(env.document.getElementById('medium-total').textContent, /含琼脂/);
+});
+
+test('抗生素页: 默认氨苄储备液与加入量', function() {
+  const env = load({ all: true });
+  env.sandbox.MediaPage.init();
+
+  assert.equal(env.document.getElementById('antibiotic-sel-text').textContent, '氨苄青霉素 (Amp)');
+  assert.match(env.document.getElementById('ab-mass').textContent, /1 g/);
+  assert.match(env.document.getElementById('ab-add').textContent, /100 μL/);
+  assert.match(env.document.getElementById('ab-per100').textContent, /100 μL/);
+  assert.match(env.document.getElementById('ab-solvent').textContent, /无菌水/);
+  assert.match(env.document.getElementById('ab-note').textContent, /工作浓度/);
+});
+
+test('抗生素页: 输入错误时显示错误并隐藏结果', function() {
+  const env = load({ all: true });
+  env.sandbox.MediaPage.init();
+  const el = env.document.getElementById('antibiotic-stock-conc');
+  el.value = '0';
+  el.dispatch('input', { target: el });
+
+  assert.equal(env.document.getElementById('antibiotic-result').style.display, 'none');
+  assert.match(env.document.getElementById('antibiotic-error').textContent, /储备液浓度/);
+});
+
 test('溶液配制: 化合物选择器包含自定义试剂并可选中', function() {
   const env = load({
     all: true,
